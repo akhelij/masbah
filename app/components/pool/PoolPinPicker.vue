@@ -266,7 +266,7 @@ onBeforeUnmount(() => {
 .pin-search-input:focus-visible {
   outline: none;
   border-color: var(--aqua-500);
-  box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.18);
+  box-shadow: var(--focus);
 }
 .pin-locate {
   flex: none;
@@ -300,6 +300,9 @@ onBeforeUnmount(() => {
 .pin-results li button:focus-visible {
   background: var(--aqua-50);
   outline: none;
+}
+.pin-results li button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--aqua-700);
 }
 .pin-noresults {
   margin: 0 0 0.55rem;

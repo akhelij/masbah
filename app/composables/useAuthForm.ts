@@ -103,6 +103,12 @@ export function useAuthForm() {
     return runtimeConfig.public.siteUrl
   }
 
+  /** Locale-prefixed auth callback URL (strategy 'prefix' only redirects `/`). */
+  const localePath = useLocalePath()
+  function authUrl(path: '/confirm' | '/reset-password'): string {
+    return `${origin()}${localePath(path)}`
+  }
+
   async function signIn(email: string, password: string): Promise<AuthResult> {
     loading.value = true
     errorMessage.value = null
@@ -127,7 +133,7 @@ export function useAuthForm() {
         password,
         options: {
           data: { full_name: fullName },
-          emailRedirectTo: `${origin()}/confirm`,
+          emailRedirectTo: authUrl('/confirm'),
         },
       })
       if (error) {
@@ -149,7 +155,7 @@ export function useAuthForm() {
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
-        options: { redirectTo: `${origin()}/confirm` },
+        options: { redirectTo: authUrl('/confirm') },
       })
       if (error) {
         // Google is not yet enabled in Supabase → surface the "coming soon" copy.
@@ -170,7 +176,7 @@ export function useAuthForm() {
     errorMessage.value = null
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${origin()}/reset-password`,
+        redirectTo: authUrl('/reset-password'),
       })
       if (error) {
         setError(mapAuthError(error))

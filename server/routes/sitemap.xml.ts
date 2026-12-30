@@ -4,11 +4,18 @@
 // (anon) key exposed by @nuxtjs/supabase at config.public.supabase.{url,key}.
 // The site base URL is config.public.siteUrl (NUXT_PUBLIC_SITE_URL).
 
-interface IdRow {
+interface PoolRow {
   id: string
+  city_id: string | null
+  updated_at: string
 }
-interface SlugRow {
+interface CityRow {
+  id: string
   slug: string
+}
+interface SitemapPath {
+  path: string
+  lastmod?: string
 }
 
 const LOCALES = ['fr', 'ar'] as const
@@ -39,30 +46,44 @@ export default defineEventHandler(async (event) => {
 
   // Fetch published pool ids + active city slugs in parallel. PostgREST errors
   // shouldn't 500 the sitemap — fall back to the static URLs instead.
-  let poolIds: string[] = []
-  let citySlugs: string[] = []
+  const dynamicPaths: SitemapPath[] = []
+  let complete = false
   if (supaUrl && supaKey) {
     const headers = { apikey: supaKey, Authorization: `Bearer ${supaKey}` }
     const [pools, cities] = await Promise.allSettled([
-      $fetch<IdRow[]>(`${supaUrl}/rest/v1/pools_public`, {
-        params: { select: 'id' },
+      $fetch<PoolRow[]>(`${supaUrl}/rest/v1/pools_public`, {
+        params: { select: 'id,city_id,updated_at' },
         headers,
       }),
-      $fetch<SlugRow[]>(`${supaUrl}/rest/v1/cities`, {
-        params: { select: 'slug', is_active: 'eq.true' },
+      $fetch<CityRow[]>(`${supaUrl}/rest/v1/cities`, {
+        params: { select: 'id,slug', is_active: 'eq.true' },
         headers,
       }),
     ])
-    if (pools.status === 'fulfilled' && Array.isArray(pools.value)) {
-      poolIds = pools.value.map((r) => r.id).filter(Boolean)
+    complete = pools.status === 'fulfilled' && cities.status === 'fulfilled'
+    const poolRows = (pools.status === 'fulfilled' ? pools.value : []).filter(
+      (p) => !isDemoPool(p.id)
+    )
+    const cityRows = cities.status === 'fulfilled' ? cities.value : []
+
+    // Latest pool update per city. Cities without a pool are noindex → left out.
+    const cityLastmod = new Map<string, string>()
+    for (const p of poolRows) {
+      if (!p.city_id) continue
+      const prev = cityLastmod.get(p.city_id)
+      if (!prev || Date.parse(p.updated_at) > Date.parse(prev)) {
+        cityLastmod.set(p.city_id, p.updated_at)
+      }
     }
-    if (cities.status === 'fulfilled' && Array.isArray(cities.value)) {
-      citySlugs = cities.value.map((r) => r.slug).filter(Boolean)
+    for (const c of cityRows) {
+      const lastmod = cityLastmod.get(c.id)
+      if (lastmod) dynamicPaths.push({ path: `/piscines/${c.slug}`, lastmod })
     }
+    for (const p of poolRows) dynamicPaths.push({ path: `/pools/${p.id}`, lastmod: p.updated_at })
   }
 
   // Build the list of path *suffixes* (locale prefix is added per-locale).
-  const paths: string[] = [
+  const staticPaths: string[] = [
     '',
     '/search',
     '/comment-ca-marche',
@@ -76,15 +97,14 @@ export default defineEventHandler(async (event) => {
     '/blog/devenir-hote-piscine-maroc',
     '/blog/meilleures-piscines-casablanca',
   ]
-  for (const slug of citySlugs) paths.push(`/piscines/${slug}`)
-  for (const id of poolIds) paths.push(`/pools/${id}`)
+  const paths: SitemapPath[] = [...staticPaths.map((path) => ({ path })), ...dynamicPaths]
 
   function loc(locale: Locale, path: string): string {
     return `${base}/${locale}${path}`
   }
 
   const urls: string[] = []
-  for (const path of paths) {
+  for (const { path, lastmod } of paths) {
     for (const locale of LOCALES) {
       const alternates = LOCALES.map(
         (alt) =>
@@ -97,6 +117,7 @@ export default defineEventHandler(async (event) => {
       urls.push(
         `  <url>\n` +
           `    <loc>${xmlEscape(loc(locale, path))}</loc>\n` +
+          (lastmod ? `    <lastmod>${xmlEscape(lastmod)}</lastmod>\n` : '') +
           `${alternates.join('\n')}\n` +
           `  </url>`
       )
@@ -110,6 +131,11 @@ export default defineEventHandler(async (event) => {
     `</urlset>\n`
 
   setHeader(event, 'Content-Type', 'application/xml; charset=utf-8')
-  setHeader(event, 'Cache-Control', 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400')
+  // Don't let the CDN keep a partial sitemap after a failed fetch.
+  setHeader(
+    event,
+    'Cache-Control',
+    complete ? 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400' : 'no-store'
+  )
   return body
 })

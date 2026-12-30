@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Blog post detail page — renders markdown content with SEO.
 const route = useRoute()
-const { t, locale } = useI18n()
+const { locale } = useI18n()
 const localePath = useLocalePath()
 const localeHead = useLocaleHead({ seo: true })
 const config = useRuntimeConfig()
@@ -24,7 +24,7 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 </ul>
 
 <h2>Quel prix pour louer une piscine privée ?</h2>
-<p>Les prix varient selon la ville, la taille de la piscine et les équipements. Voici les fourchettes observées sur Masbah :</p>
+<p>Les prix varient selon la ville, la taille de la piscine et les équipements. Voici des ordres de grandeur, estimés et non calculés à partir d'annonces ; le prix exact figure sur chaque annonce :</p>
 <table>
 <tr><th>Ville</th><th>Matinée (9h-14h)</th><th>Après-midi (15h-20h)</th><th>Journée complète</th></tr>
 <tr><td>Casablanca</td><td>300 – 600 DH</td><td>400 – 800 DH</td><td>700 – 1 500 DH</td></tr>
@@ -82,7 +82,7 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 </ul>
 
 <h2>شحال كيكلف استئجار مسبح خاص؟</h2>
-<p>الأثمنة كتختلف حسب المدينة، حجم المسبح، والتجهيزات. ها هي المبالغ اللي كنلاحظوها فمصباح:</p>
+<p>الأثمنة كتختلف حسب المدينة، حجم المسبح، والتجهيزات. هادي غير أثمنة تقديرية، والثمن المضبوط كتلقاه فكل إعلان:</p>
 <table>
 <tr><th>المدينة</th><th>الصباح (9h-14h)</th><th>العشية (15h-20h)</th><th>النهار كامل</th></tr>
 <tr><td>الدار البيضاء</td><td>300 – 600 درهم</td><td>400 – 800 درهم</td><td>700 – 1 500 درهم</td></tr>
@@ -114,13 +114,13 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 </ul>
 
 <h2>جاهز تغطس؟</h2>
-<p>ابحث الآن عن <a href="/ar/search">المسابح المتاحة قربك</a> واحجز فبضع دقائق.</p>`
+<p>ابحث الآن عن <a href="/ar/search">المسابح المتاحة قربك</a> واحجز فبضع دقائق.</p>`,
   },
   'prix-location-piscine-privee-maroc': {
-    fr: `<p class="lead">Vous cherchez à louer une piscine privée au Maroc et vous voulez connaître les prix ? Ce guide tarifaire complet vous donne les fourchettes réelles par ville, par créneau et par saison — basé sur les milliers de locations réalisées sur Masbah.</p>
+    fr: `<p class="lead">Vous cherchez à louer une piscine privée au Maroc et vous voulez connaître les prix ? Ce guide vous donne des estimations par ville, par créneau et par saison. Ce sont des ordres de grandeur : le prix exact est toujours affiché sur l'annonce.</p>
 
 <h2>Combien coûte une location de piscine privée au Maroc ?</h2>
-<p>En 2024, le prix moyen d'une location de piscine privée au Maroc se situe entre <strong>300 et 900 DH le créneau</strong> (matinée ou après-midi). Une journée complète coûte généralement entre 700 et 2 000 DH selon la ville et le standing de la villa.</p>
+<p>Aujourd'hui, le prix moyen d'une location de piscine privée au Maroc se situe entre <strong>300 et 900 DH le créneau</strong> (matinée ou après-midi). Une journée complète coûte généralement entre 700 et 2 000 DH selon la ville et le standing de la villa.</p>
 <p>Les facteurs qui influencent le prix :</p>
 <ul>
 <li><strong>La ville</strong> : Marrakech et Casablanca sont les plus chères, Tanger et Fès plus abordables</li>
@@ -134,16 +134,16 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 
 <h3>Casablanca et région</h3>
 <table>
-<tr><th>Créneau</th><th>Prix moyen</th><th>Fourchette</th></tr>
+<tr><th>Créneau</th><th>Estimation</th><th>Fourchette</th></tr>
 <tr><td>Matinée (9h-14h)</td><td>450 DH</td><td>300 – 700 DH</td></tr>
 <tr><td>Après-midi (15h-20h)</td><td>550 DH</td><td>400 – 900 DH</td></tr>
-<tr><td>Soirée (17h-22h)</td><td>600 DH</td><td>450 – 1 000 DH</td></tr>
+<tr><td>Soirée (20h-00h)</td><td>600 DH</td><td>450 – 1 000 DH</td></tr>
 <tr><td>Journée complète</td><td>1 000 DH</td><td>700 – 1 800 DH</td></tr>
 </table>
 
 <h3>Rabat / Salé / Témara</h3>
 <table>
-<tr><th>Créneau</th><th>Prix moyen</th><th>Fourchette</th></tr>
+<tr><th>Créneau</th><th>Estimation</th><th>Fourchette</th></tr>
 <tr><td>Matinée</td><td>380 DH</td><td>250 – 600 DH</td></tr>
 <tr><td>Après-midi</td><td>480 DH</td><td>350 – 750 DH</td></tr>
 <tr><td>Journée complète</td><td>850 DH</td><td>600 – 1 400 DH</td></tr>
@@ -151,7 +151,7 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 
 <h3>Marrakech</h3>
 <table>
-<tr><th>Créneau</th><th>Prix moyen</th><th>Fourchette</th></tr>
+<tr><th>Créneau</th><th>Estimation</th><th>Fourchette</th></tr>
 <tr><td>Matinée</td><td>600 DH</td><td>400 – 1 000 DH</td></tr>
 <tr><td>Après-midi</td><td>750 DH</td><td>500 – 1 200 DH</td></tr>
 <tr><td>Journée complète</td><td>1 400 DH</td><td>900 – 2 500 DH</td></tr>
@@ -159,7 +159,7 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 
 <h3>Agadir / Essaouira</h3>
 <table>
-<tr><th>Créneau</th><th>Prix moyen</th><th>Fourchette</th></tr>
+<tr><th>Créneau</th><th>Estimation</th><th>Fourchette</th></tr>
 <tr><td>Matinée</td><td>500 DH</td><td>350 – 800 DH</td></tr>
 <tr><td>Après-midi</td><td>600 DH</td><td>450 – 950 DH</td></tr>
 <tr><td>Journée complète</td><td>1 100 DH</td><td>800 – 1 800 DH</td></tr>
@@ -167,7 +167,7 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 
 <h3>Tanger / Tétouan</h3>
 <table>
-<tr><th>Créneau</th><th>Prix moyen</th><th>Fourchette</th></tr>
+<tr><th>Créneau</th><th>Estimation</th><th>Fourchette</th></tr>
 <tr><td>Matinée</td><td>350 DH</td><td>250 – 500 DH</td></tr>
 <tr><td>Après-midi</td><td>450 DH</td><td>350 – 650 DH</td></tr>
 <tr><td>Journée complète</td><td>750 DH</td><td>550 – 1 100 DH</td></tr>
@@ -226,10 +226,10 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 
 <h2>Trouvez votre piscine au bon prix</h2>
 <p><a href="/fr/search">Recherchez les piscines disponibles</a> près de chez vous et comparez les tarifs en temps réel sur Masbah.</p>`,
-    ar: `<p class="lead">كتبحث على تأجير مسبح خاص فالمغرب وكتبغي تعرف الثمن؟ هاد الدليل الشامل كيعطيك الأثمنة الحقيقية حسب المدينة، الوقت، والموسم — مبني على الآلاف ديال التأجيرات اللي تمّت فمصباح.</p>
+    ar: `<p class="lead">كتبحث على تأجير مسبح خاص فالمغرب وكتبغي تعرف الثمن؟ هاد الدليل كيعطيك أثمنة تقديرية حسب المدينة، الوقت، والموسم. الثمن المضبوط ديما مكتوب فالإعلان.</p>
 
 <h2>شحال كيكلف تأجير المسبح الخاص فالمغرب؟</h2>
-<p>ف2024، الثمن المتوسط ديال تأجير مسبح خاص فالمغرب كيتراوح بين <strong>300 و 900 درهم للوقت</strong> (الصباح أو العشية). النهار كامل كيكلف بين 700 و 2000 درهم حسب المدينة وجودة الفيلا.</p>
+<p>دابا، الثمن المتوسط ديال تأجير مسبح خاص فالمغرب كيتراوح بين <strong>300 و 900 درهم للوقت</strong> (الصباح أو العشية). النهار كامل كيكلف بين 700 و 2000 درهم حسب المدينة وجودة الفيلا.</p>
 <p>العوامل اللي كتأثر على الثمن:</p>
 <ul>
 <li><strong>المدينة</strong> : مراكش والدار البيضاء أغلى، طنجة وفاس أرخص</li>
@@ -242,7 +242,7 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 
 <h3>الدار البيضاء والنواحي</h3>
 <table>
-<tr><th>الوقت</th><th>المتوسط</th><th>المدى</th></tr>
+<tr><th>الوقت</th><th>تقدير</th><th>المدى</th></tr>
 <tr><td>الصباح (9h-14h)</td><td>450 درهم</td><td>300 – 700 درهم</td></tr>
 <tr><td>العشية (15h-20h)</td><td>550 درهم</td><td>400 – 900 درهم</td></tr>
 <tr><td>النهار كامل</td><td>1000 درهم</td><td>700 – 1800 درهم</td></tr>
@@ -250,7 +250,7 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 
 <h3>الرباط / سلا / تمارة</h3>
 <table>
-<tr><th>الوقت</th><th>المتوسط</th><th>المدى</th></tr>
+<tr><th>الوقت</th><th>تقدير</th><th>المدى</th></tr>
 <tr><td>الصباح</td><td>380 درهم</td><td>250 – 600 درهم</td></tr>
 <tr><td>العشية</td><td>480 درهم</td><td>350 – 750 درهم</td></tr>
 <tr><td>النهار كامل</td><td>850 درهم</td><td>600 – 1400 درهم</td></tr>
@@ -258,7 +258,7 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 
 <h3>مراكش</h3>
 <table>
-<tr><th>الوقت</th><th>المتوسط</th><th>المدى</th></tr>
+<tr><th>الوقت</th><th>تقدير</th><th>المدى</th></tr>
 <tr><td>الصباح</td><td>600 درهم</td><td>400 – 1000 درهم</td></tr>
 <tr><td>العشية</td><td>750 درهم</td><td>500 – 1200 درهم</td></tr>
 <tr><td>النهار كامل</td><td>1400 درهم</td><td>900 – 2500 درهم</td></tr>
@@ -266,7 +266,7 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 
 <h3>أكادير / الصويرة</h3>
 <table>
-<tr><th>الوقت</th><th>المتوسط</th><th>المدى</th></tr>
+<tr><th>الوقت</th><th>تقدير</th><th>المدى</th></tr>
 <tr><td>الصباح</td><td>500 درهم</td><td>350 – 800 درهم</td></tr>
 <tr><td>العشية</td><td>600 درهم</td><td>450 – 950 درهم</td></tr>
 <tr><td>النهار كامل</td><td>1100 درهم</td><td>800 – 1800 درهم</td></tr>
@@ -306,7 +306,7 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 </ol>
 
 <h2>جاهز تلقى المسبح المناسب؟</h2>
-<p><a href="/ar/search">ابحث على المسابح المتاحة</a> قربك وقارن الأثمنة فوقت حقيقي.</p>`
+<p><a href="/ar/search">ابحث على المسابح المتاحة</a> قربك وقارن الأثمنة فوقت حقيقي.</p>`,
   },
   'location-piscine-marrakech-agadir-rabat': {
     fr: `<p class="lead">Marrakech, Agadir ou Rabat ? Chaque ville marocaine offre une expérience de location de piscine privée unique. Ce comparatif complet vous aide à choisir la destination idéale selon votre budget, vos envies et le type d'événement que vous préparez.</p>
@@ -403,9 +403,9 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 <h2>Réserver dans ces villes sur Masbah</h2>
 <p>Sur Masbah, vous pouvez filtrer par ville et comparer les annonces en temps réel :</p>
 <ul>
-<li><a href="/fr/search?city=marrakech">Rechercher à Marrakech</a></li>
-<li><a href="/fr/search?city=agadir">Rechercher à Agadir</a></li>
-<li><a href="/fr/search?city=rabat">Rechercher à Rabat</a></li>
+<li><a href="/fr/piscines/marrakech">Rechercher à Marrakech</a></li>
+<li><a href="/fr/piscines/agadir">Rechercher à Agadir</a></li>
+<li><a href="/fr/piscines/rabat">Rechercher à Rabat</a></li>
 </ul>
 <p>Chaque annonce inclut des photos, les équipements, les règles de la maison, et les avis des précédents locataires. Le contact se fait directement par WhatsApp ou téléphone — pas de paiement en ligne requis.</p>`,
     ar: `<p class="lead">مراكش، أكادير ولا الرباط؟ كل مدينة مغربية كتوفر تجربة فريدة فتأجير المسابح الخاصة. هاد المقارنة الشاملة كتساعدك تختار الوجهة المثالية حسب ميزانيتك، رغباتك، ونوع الحدث اللي كتحضر.</p>
@@ -499,11 +499,11 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 <h2>احجز فهاد المدن على مصباح</h2>
 <p>فمصباح، تقدر تفلتر بالمدينة وتقارن الإعلانات فوقت حقيقي:</p>
 <ul>
-<li><a href="/ar/search?city=marrakech">البحث فمراكش</a></li>
-<li><a href="/ar/search?city=agadir">البحث فأكادير</a></li>
-<li><a href="/ar/search?city=rabat">البحث فالرباط</a></li>
+<li><a href="/ar/piscines/marrakech">البحث فمراكش</a></li>
+<li><a href="/ar/piscines/agadir">البحث فأكادير</a></li>
+<li><a href="/ar/piscines/rabat">البحث فالرباط</a></li>
 </ul>
-<p>كل إعلان فيه صور، التجهيزات، قواعد الدار، وتقييمات اللي سكنو قبل منك. التواصل مباشر فواتساب أو التلفون — ما محتاج حتى دفع على الإنترنت.</p>`
+<p>كل إعلان فيه صور، التجهيزات، قواعد الدار، وتقييمات اللي سكنو قبل منك. التواصل مباشر فواتساب أو التلفون — ما محتاج حتى دفع على الإنترنت.</p>`,
   },
   'devenir-hote-piscine-maroc': {
     fr: `<p class="lead">Vous avez une piscine qui reste vide la majeure partie de la semaine ? Transformez-la en source de revenus avec Masbah. Voici tout ce que vous devez savoir pour devenir hôte — de l'inscription à vos premiers gains.</p>
@@ -531,7 +531,6 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 <li><strong>Contrôle total</strong> : vous validez chaque demande, fixez vos prix et vos règles</li>
 <li><strong>Flexibilité</strong> : bloquez les dates indisponibles en un clic</li>
 <li><strong>Sécurité</strong> : vérification téléphonique, adresse approximative publique, avis clients</li>
-<li><strong>Support 24/7</strong> : notre équipe vous accompagne</li>
 </ul>
 
 <h2>Quelles règles poser ?</h2>
@@ -547,7 +546,7 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 
 <h2>Comment maximiser vos réservations ?</h2>
 <ul>
-<li><strong>Photos de qualité</strong> : une bonne photo de couverture augmente les clics de 3×</li>
+<li><strong>Photos de qualité</strong> : la photo de couverture est la première chose que voient les visiteurs</li>
 <li><strong>Description détaillée</strong> : mentionnez les points forts (chauffée, à l'abri des regards, parking…)</li>
 <li><strong>Prix compétitif</strong> : commencez légèrement en dessous du marché pour vos premières réservations</li>
 <li><strong>Réponse rapide</strong> : répondez aux demandes en moins d'une heure pour maximiser vos conversions</li>
@@ -587,7 +586,7 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 
 <h2>كيفاش تزيد الحجوزات؟</h2>
 <ul>
-<li><strong>صور بجودة عالية</strong> : صورة غلاف زوينة كتضاعف النقرات ب3 مرات</li>
+<li><strong>صور بجودة عالية</strong> : صورة الغلاف هي أول حاجة كيشوفها الزائر</li>
 <li><strong>وصف مفصل</strong> : ذكر النقاط القوة (مدفئة، محمية من الأنظار، موقف سيارات…)</li>
 <li><strong>ثمن تنافسي</strong> : بدا بثمن أقل شوية من السوق فأول الحجوزات</li>
 <li><strong>رد سريع</strong> : جاوب الطلبات فأقل من ساعة باش تزيد التحويل</li>
@@ -597,7 +596,7 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 <p>إيه، تأجير المسبح الخاص قانوني 100% فالمغرب. كيتعلق بالكراء العرضي للعقار، بحال الكراء السياحي. حافظ على سجل ديال التأجيرات باش التصريح الضريبي.</p>
 
 <h2>جاهز تبدا؟</h2>
-<p><a href="/ar/publish">نشر إعلانك مجاناً</a> ف10 دقايق واستقبل أول الطلبات من هاد الأسبوع.</p>`
+<p><a href="/ar/publish">نشر إعلانك مجاناً</a> ف10 دقايق واستقبل أول الطلبات من هاد الأسبوع.</p>`,
   },
   'meilleures-piscines-casablanca': {
     fr: `<p class="lead">Casablanca et sa région regorgent de piscines privées exceptionnelles. De Dar Bouazza à Bouskoura en passant par Mohammedia, voici notre sélection des meilleures adresses pour louer une piscine privée près de la capitale économique.</p>
@@ -654,7 +653,7 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 </ul>
 
 <h2>Réservez votre piscine à Casablanca</h2>
-<p><a href="/fr/search?city=casablanca">Voir toutes les piscines disponibles à Casablanca</a> et réservez votre créneau en quelques clics.</p>`,
+<p><a href="/fr/piscines/dar-bouazza">Voir les piscines à louer à Dar Bouazza</a> et réservez votre créneau en quelques clics.</p>`,
     ar: `<p class="lead">الدار البيضاء والنواحي ديالها كتوفر مسابح خاصة استثنائية. من دار بوعزة حتى بوسكورة مروراً بالمحمدية، ها الاختيار ديالنا لأحسن العناوين باش تستأجر مسبح خاص قرب العاصمة الاقتصادية.</p>
 
 <h2>علاش تستأجر مسبح فالدار البيضاء؟</h2>
@@ -704,63 +703,99 @@ const postsContent: Record<string, { fr: string; ar: string }> = {
 </ul>
 
 <h2>احجز مسبحك فالدار البيضاء</h2>
-<p><a href="/ar/search?city=casablanca">شوف جميع المسابح المتاحة فالدار البيضاء</a> واحجز فبضع نقرات.</p>`
-  }
+<p><a href="/ar/piscines/dar-bouazza">شوف المسابح للكراء فدار بوعزة</a> واحجز فبضع نقرات.</p>`,
+  },
 }
 
 const meta = computed(() => postsMeta[slug.value])
 
 // Blog posts metadata
-const postsMeta: Record<string, { title: string; description: string; date: string; readTime: string }> = {
+const postsMeta: Record<
+  string,
+  { title: string; description: string; date: string; updated: string; readTime: string }
+> = {
   'louer-piscine-privee-maroc': {
-    title: locale.value === 'ar' ? 'كيفية استئجار مسبح خاص في المغرب' : 'Louer une piscine privée au Maroc : guide complet 2024',
-    description: locale.value === 'ar'
-      ? 'دليل شامل لاستئجار مسبح خاص في المغرب. اكتشف الأسعار، المدن الأكثر طلباً، والنصائح للحصول على أفضل تجربة.'
-      : 'Guide complet pour louer une piscine privée au Maroc. Découvrez les prix, les villes les plus demandées et nos conseils.',
-    date: '2024-08-20',
+    title:
+      locale.value === 'ar'
+        ? 'كيفية استئجار مسبح خاص في المغرب'
+        : 'Louer une piscine privée au Maroc : le guide complet',
+    description:
+      locale.value === 'ar'
+        ? 'دليل شامل لاستئجار مسبح خاص في المغرب. اكتشف الأسعار، المدن الأكثر طلباً، والنصائح للحصول على أفضل تجربة.'
+        : 'Guide complet pour louer une piscine privée au Maroc. Découvrez les prix, les villes les plus demandées et nos conseils.',
+    date: '2026-08-24',
+    updated: '2026-12-21',
     readTime: '8 min',
   },
   'prix-location-piscine-privee-maroc': {
-    title: locale.value === 'ar' ? 'أسعار تأجير المسابح الخاصة في المغرب 2024' : 'Prix location piscine privée Maroc 2024 : guide tarifaire',
-    description: locale.value === 'ar'
-      ? 'تعرف على أسعار استئجار المسابح الخاصة حسب المدينة والوقت. مقارنة شاملة للأسعار في الدار البيضاء، الرباط، مراكش وأكادير.'
-      : 'Découvrez les tarifs de location de piscines privées par ville et par créneau. Comparaison complète des prix à Casablanca, Rabat, Marrakech et Agadir.',
-    date: '2024-08-22',
+    title:
+      locale.value === 'ar'
+        ? 'أسعار تأجير المسابح الخاصة في المغرب'
+        : 'Prix location piscine privée Maroc : le guide tarifaire',
+    description:
+      locale.value === 'ar'
+        ? 'تعرف على أسعار استئجار المسابح الخاصة حسب المدينة والوقت. مقارنة شاملة للأسعار في الدار البيضاء، الرباط، مراكش وأكادير.'
+        : 'Découvrez les tarifs de location de piscines privées par ville et par créneau. Comparaison complète des prix à Casablanca, Rabat, Marrakech et Agadir.',
+    date: '2026-08-26',
+    updated: '2026-12-21',
     readTime: '6 min',
   },
   'location-piscine-marrakech-agadir-rabat': {
-    title: locale.value === 'ar' ? 'أحسن المسابح الخاصة بمراكش، أكادير والرباط' : 'Location piscine privée Marrakech, Agadir, Rabat : le comparatif',
-    description: locale.value === 'ar'
-      ? 'قارن بين أفضل المسابح الخاصة في ثلاث من أكبر مدن المغرب. الأسعار، التجهيزات، وأحسن الأوقات للحجز.'
-      : 'Comparez les meilleures piscines privées dans les 3 plus grandes villes du Maroc. Prix, équipements et meilleurs moments pour réserver.',
-    date: '2024-08-19',
+    title:
+      locale.value === 'ar'
+        ? 'أحسن المسابح الخاصة بمراكش، أكادير والرباط'
+        : 'Location piscine privée Marrakech, Agadir, Rabat : le comparatif',
+    description:
+      locale.value === 'ar'
+        ? 'قارن بين أفضل المسابح الخاصة في ثلاث من أكبر مدن المغرب. الأسعار، التجهيزات، وأحسن الأوقات للحجز.'
+        : 'Comparez les meilleures piscines privées dans les 3 plus grandes villes du Maroc. Prix, équipements et meilleurs moments pour réserver.',
+    date: '2026-08-26',
+    updated: '2026-12-21',
     readTime: '7 min',
   },
   'devenir-hote-piscine-maroc': {
-    title: locale.value === 'ar' ? 'كن مضيف مسبح في المغرب: الدخل والمزايا' : 'Devenir hôte de piscine au Maroc : revenus et avantages',
-    description: locale.value === 'ar'
-      ? 'حوّل مسبحك الخاص إلى مصدر دخل. تعرّف على الإمكانيات المالية، المزايا، وكيفية البدء.'
-      : 'Transformez votre piscine privée en source de revenus. Découvrez le potentiel financier et comment démarrer.',
-    date: '2024-08-18',
+    title:
+      locale.value === 'ar'
+        ? 'كن مضيف مسبح في المغرب: الدخل والمزايا'
+        : 'Devenir hôte de piscine au Maroc : revenus et avantages',
+    description:
+      locale.value === 'ar'
+        ? 'حوّل مسبحك الخاص إلى مصدر دخل. تعرّف على الإمكانيات المالية، المزايا، وكيفية البدء.'
+        : 'Transformez votre piscine privée en source de revenus. Découvrez le potentiel financier et comment démarrer.',
+    date: '2026-08-24',
+    updated: '2026-12-21',
     readTime: '5 min',
   },
   'meilleures-piscines-casablanca': {
-    title: locale.value === 'ar' ? 'أفضل المسابح الخاصة في الدار البيضاء' : 'Les meilleures piscines privées à Casablanca et environs',
-    description: locale.value === 'ar'
-      ? 'استكشف أفضل الخيارات في دار بوعزة، بوسكورة، المحمدية والدار البيضاء.'
-      : 'Explorez les meilleures options à Dar Bouazza, Bouskoura, Mohammedia et Casablanca.',
-    date: '2024-08-15',
+    title:
+      locale.value === 'ar'
+        ? 'أفضل المسابح الخاصة في الدار البيضاء'
+        : 'Les meilleures piscines privées à Casablanca et environs',
+    description:
+      locale.value === 'ar'
+        ? 'استكشف أفضل الخيارات في دار بوعزة، بوسكورة، المحمدية والدار البيضاء.'
+        : 'Explorez les meilleures options à Dar Bouazza, Bouskoura, Mohammedia et Casablanca.',
+    date: '2026-08-24',
+    updated: '2026-12-21',
     readTime: '7 min',
   },
 }
 
+// Unknown article → real 404 status, the page keeps its own "not found" block.
+if (import.meta.server && !meta.value) {
+  const event = useRequestEvent()
+  if (event) setResponseStatus(event, 404)
+}
+
 useSeoMeta({
-  title: () => meta.value ? `${meta.value.title} — Masbah Blog` : 'Blog — Masbah',
+  title: () => (meta.value ? `${meta.value.title} — Masbah Blog` : 'Blog — Masbah'),
   description: () => meta.value?.description ?? '',
-  ogTitle: () => meta.value ? `${meta.value.title} — Masbah Blog` : 'Blog — Masbah',
+  ogTitle: () => (meta.value ? `${meta.value.title} — Masbah Blog` : 'Blog — Masbah'),
   ogDescription: () => meta.value?.description ?? '',
   ogImage: () => `${config.public.siteUrl}/pwa-512x512.png`,
   ogType: 'article',
+  articlePublishedTime: () => meta.value?.date,
+  articleModifiedTime: () => meta.value?.updated,
   twitterCard: 'summary_large_image',
 })
 
@@ -774,6 +809,7 @@ const articleLd = computed(() => {
     description: meta.value.description,
     image: `${config.public.siteUrl}/pwa-512x512.png`,
     datePublished: meta.value.date,
+    dateModified: meta.value.updated,
     author: {
       '@type': 'Organization',
       name: 'Masbah',
@@ -802,9 +838,20 @@ useHead(() => ({
 
 // Simple markdown-like rendering for now
 // In production, use @nuxt/content or a proper markdown parser
+// Date-only ISO strings parse as UTC → format in UTC so the day never shifts.
+function formatDay(iso: string): string {
+  return new Date(iso).toLocaleDateString(locale.value === 'ar' ? 'ar-MA' : 'fr-MA', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+}
+
 const contentHtml = computed(() => {
   const content = postsContent[slug.value]
-  if (!content) return `<p class="t-body">${locale.value === 'ar' ? 'المقال غير موجود' : 'Article non trouvé'}</p>`
+  if (!content)
+    return `<p class="t-body">${locale.value === 'ar' ? 'المقال غير موجود' : 'Article non trouvé'}</p>`
   return locale.value === 'ar' ? content.ar : content.fr
 })
 </script>
@@ -817,8 +864,15 @@ const contentHtml = computed(() => {
         <NuxtLink :to="localePath('/blog')" class="breadcrumb-link">
           {{ locale === 'ar' ? 'المدونة' : 'Blog' }}
         </NuxtLink>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flip-x" aria-hidden="true">
-          <path d="m9 18 6-6-6-6"/>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          class="flip-x"
+          aria-hidden="true"
+        >
+          <path d="m9 18 6-6-6-6" />
         </svg>
         <span class="breadcrumb-current">{{ meta.title }}</span>
       </nav>
@@ -826,7 +880,7 @@ const contentHtml = computed(() => {
       <!-- Header -->
       <header class="article-header">
         <div class="article-meta">
-          <span class="article-date">{{ meta.date }}</span>
+          <time class="article-date" :datetime="meta.updated">{{ formatDay(meta.updated) }}</time>
           <span class="article-read">{{ meta.readTime }}</span>
         </div>
         <h1 class="article-title">{{ meta.title }}</h1>
@@ -839,9 +893,16 @@ const contentHtml = computed(() => {
       <!-- CTA -->
       <div class="article-cta">
         <NuxtLink :to="localePath('/search')" class="btn btn-primary btn-lg">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="7"/>
-            <path d="m21 21-4.3-4.3"/>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m21 21-4.3-4.3" />
           </svg>
           {{ locale === 'ar' ? 'ابحث عن مسبح' : 'Trouver une piscine' }}
         </NuxtLink>
@@ -851,7 +912,7 @@ const contentHtml = computed(() => {
     <!-- Not found -->
     <div v-else class="wrap notfound">
       <h1 class="t-h2">{{ locale === 'ar' ? 'المقال غير موجود' : 'Article non trouvé' }}</h1>
-      <NuxtLink :to="localePath('/blog')" class="btn btn-primary" style="margin-top:1rem">
+      <NuxtLink :to="localePath('/blog')" class="btn btn-primary" style="margin-top: 1rem">
         {{ locale === 'ar' ? 'العودة إلى المدونة' : 'Retour au blog' }}
       </NuxtLink>
     </div>
@@ -859,32 +920,128 @@ const contentHtml = computed(() => {
 </template>
 
 <style scoped>
-.blog-post { padding-block: 2rem 4rem; }
+.blog-post {
+  padding-block: 2rem 4rem;
+}
 
-.article-wrap { max-width: 720px; margin-inline: auto; }
+.article-wrap {
+  max-width: 720px;
+  margin-inline: auto;
+}
 
-.breadcrumb { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; font-size: 0.85rem; }
-.breadcrumb-link { color: var(--aqua-700); text-decoration: none; font-weight: 600; }
-.breadcrumb-link:hover { text-decoration: underline; }
-.breadcrumb svg { width: 16px; height: 16px; color: var(--ink-muted); }
-.breadcrumb-current { color: var(--ink-muted); }
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.85rem;
+}
+.breadcrumb-link {
+  color: var(--aqua-700);
+  text-decoration: none;
+  font-weight: 600;
+}
+.breadcrumb-link:hover {
+  text-decoration: underline;
+}
+.breadcrumb svg {
+  width: 16px;
+  height: 16px;
+  color: var(--ink-muted);
+}
+.breadcrumb-current {
+  color: var(--ink-muted);
+}
 
-.article-header { margin-bottom: 2rem; }
-.article-meta { display: flex; gap: 1rem; font-size: 0.85rem; color: var(--ink-muted); margin-bottom: 0.8rem; }
-.article-title { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
-.article-description { font-size: 1.1rem; color: var(--ink-muted); margin-top: 0.6rem; line-height: 1.5; }
+.article-header {
+  margin-bottom: 2rem;
+}
+.article-meta {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  margin-bottom: 0.8rem;
+}
+.article-title {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.article-description {
+  font-size: 1.1rem;
+  color: var(--ink-muted);
+  margin-top: 0.6rem;
+  line-height: 1.5;
+}
 
-.article-content { font-size: 1.05rem; line-height: 1.7; }
-.article-content :deep(h2) { font-size: 1.4rem; font-weight: 700; margin-top: 2rem; margin-bottom: 0.8rem; }
-.article-content :deep(h3) { font-size: 1.15rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.6rem; }
-.article-content :deep(p) { margin-bottom: 1rem; }
-.article-content :deep(ul), .article-content :deep(ol) { margin-bottom: 1rem; padding-inline-start: 1.5rem; }
-.article-content :deep(li) { margin-bottom: 0.4rem; }
-.article-content :deep(strong) { font-weight: 700; }
-.article-content :deep(a) { color: var(--aqua-700); text-decoration: none; }
-.article-content :deep(a:hover) { text-decoration: underline; }
+.article-content {
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+.article-content :deep(h2) {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-top: 2rem;
+  margin-bottom: 0.8rem;
+}
+.article-content :deep(h3) {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-top: 1.5rem;
+  margin-bottom: 0.6rem;
+}
+.article-content :deep(p) {
+  margin-bottom: 1rem;
+}
+.article-content :deep(ul),
+.article-content :deep(ol) {
+  margin-bottom: 1rem;
+  padding-inline-start: 1.5rem;
+}
+.article-content :deep(li) {
+  margin-bottom: 0.4rem;
+}
+.article-content :deep(strong) {
+  font-weight: 700;
+}
+.article-content :deep(a) {
+  color: var(--aqua-700);
+  text-decoration: none;
+}
+.article-content :deep(a:hover) {
+  text-decoration: underline;
+}
 
-.article-cta { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); text-align: center; }
+.article-content :deep(table) {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1.2rem;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+.article-content :deep(th),
+.article-content :deep(td) {
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.article-content :deep(th) {
+  font-weight: 700;
+  background: var(--sand-2);
+}
 
-.notfound { text-align: center; padding-block: 4rem; }
+.article-cta {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.notfound {
+  text-align: center;
+  padding-block: 4rem;
+}
 </style>

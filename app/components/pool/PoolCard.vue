@@ -22,6 +22,8 @@ const favorite = defineModel<boolean>('favorite', { default: false })
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 
+const isDemo = computed(() => isDemoPool(props.id))
+
 const to = computed(() => localePath(`/pools/${props.id}`))
 
 const ratingLabel = computed(() =>
@@ -29,7 +31,7 @@ const ratingLabel = computed(() =>
 )
 
 const price = computed(() =>
-  props.priceFrom !== undefined ? props.priceFrom.toLocaleString(locale.value) : undefined
+  props.priceFrom !== undefined ? formatNumber(props.priceFrom) : undefined
 )
 
 const distanceLabel = computed(() => {
@@ -55,7 +57,7 @@ function toggleFav(): void {
         loading="lazy"
         format="webp"
       />
-      <div v-if="sheltered || reliableHost" class="ph-badges">
+      <div v-if="sheltered || (reliableHost && !isDemo)" class="ph-badges">
         <span v-if="sheltered" class="badge badge-privacy">
           <svg
             viewBox="0 0 24 24"
@@ -72,7 +74,7 @@ function toggleFav(): void {
           </svg>
           {{ t('pool.sheltered') }}
         </span>
-        <span v-if="reliableHost" class="badge badge-host">
+        <span v-if="reliableHost && !isDemo" class="badge badge-host">
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -107,7 +109,7 @@ function toggleFav(): void {
     <NuxtLink :to="to" class="body">
       <div style="display: flex; justify-content: space-between; align-items: start; gap: 0.6rem">
         <h3 class="title">{{ title }}</h3>
-        <span v-if="ratingLabel" class="rating">
+        <span v-if="ratingLabel && !isDemo" class="rating">
           <svg viewBox="0 0 24 24" fill="var(--amber)" aria-hidden="true">
             <path
               d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"
@@ -130,13 +132,14 @@ function toggleFav(): void {
         </svg>
         <span
           >{{ city
-          }}<template v-if="reviewCount !== undefined && reviewCount > 0">
+          }}<template v-if="!isDemo && reviewCount !== undefined && reviewCount > 0">
             · {{ t('pool.reviews', { count: reviewCount }) }}</template
           ><template v-if="distanceLabel">
             · <strong class="dist">{{ distanceLabel }}</strong></template
           ></span
         >
-        <span v-if="reviewCount === 0" class="new-pill">{{ t('pool.newListing') }}</span>
+        <span v-if="isDemo" class="new-pill">{{ t('pool.demo.badge') }}</span>
+        <span v-else-if="reviewCount === 0" class="new-pill">{{ t('pool.newListing') }}</span>
       </div>
 
       <div v-if="amenities?.length" class="amenities">
@@ -144,9 +147,9 @@ function toggleFav(): void {
       </div>
 
       <div v-if="price" class="price">
-        <span class="muted t-sm">{{ t('common.from') }}</span>
+        <span v-if="!slotLabel" class="muted t-sm">{{ t('common.from') }}</span>
         <span class="price-val">{{ t('common.priceFmt', { n: price }) }}</span>
-        <span class="muted t-sm">{{ t('common.perSlot') }}</span>
+        <span class="muted t-sm">{{ slotLabel ? `· ${slotLabel}` : t('common.perSlot') }}</span>
       </div>
     </NuxtLink>
   </article>
@@ -161,7 +164,7 @@ function toggleFav(): void {
 }
 .body:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--aqua-500);
+  box-shadow: inset 0 0 0 2px var(--aqua-700);
 }
 .title {
   font-size: 1.02rem;

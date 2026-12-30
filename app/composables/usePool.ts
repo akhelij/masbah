@@ -27,11 +27,12 @@ const SLOT_ORDER: Record<SlotKey, number> = { morning: 0, afternoon: 1, evening:
  */
 export function usePool(id: MaybeRefOrGetter<string>) {
   const supabase = useSupabaseClient()
+  const poolImageUrl = usePoolImageUrl()
   const { locale } = useI18n()
 
   const poolId = computed(() => toValue(id))
 
-  const { data, pending, error, refresh } = useAsyncData<PoolDetail | null>(
+  const ready = useAsyncData<PoolDetail | null>(
     () => `pool:${poolId.value}:${locale.value}`,
     async () => {
       const pid = poolId.value
@@ -44,6 +45,8 @@ export function usePool(id: MaybeRefOrGetter<string>) {
         )
         .eq('id', pid)
         .maybeSingle()
+      // 22P02: the URL holds something that isn't a uuid, so no such pool.
+      if (poolErr?.code === '22P02') return null
       if (poolErr) throw poolErr
       if (!poolRow) return null
       const pool = poolRow as unknown as PoolPublic
@@ -113,7 +116,10 @@ export function usePool(id: MaybeRefOrGetter<string>) {
       const resolvedPhotos: PoolPhotoResolved[] = photos
         .slice()
         .sort((a, b) => Number(b.is_cover) - Number(a.is_cover) || a.position - b.position)
-        .map((ph) => ({ ...ph, url: usePoolImageUrl(ph.storage_path) ?? ph.storage_path }))
+        .flatMap((ph) => {
+          const url = poolImageUrl(ph.storage_path)
+          return url ? [{ ...ph, url }] : []
+        })
       const coverUrl = resolvedPhotos[0]?.url ?? null
 
       // Slots: enabled only, canonical order.
@@ -159,6 +165,8 @@ export function usePool(id: MaybeRefOrGetter<string>) {
     { watch: [poolId, locale] }
   )
 
+  const { data, pending, error, refresh } = ready
+
   const detail = computed<PoolDetail | null>(() => data.value ?? null)
-  return { detail, pending, error, refresh }
+  return { detail, pending, error, refresh, ready }
 }

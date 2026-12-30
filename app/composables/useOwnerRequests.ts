@@ -66,6 +66,7 @@ export interface OwnerRequestItem {
  */
 export function useOwnerRequests() {
   const supabase = useSupabaseClient()
+  const poolImageUrl = usePoolImageUrl()
   const user = useSupabaseUser()
   const { locale } = useI18n()
 
@@ -156,7 +157,7 @@ export function useOwnerRequests() {
           id: r.id,
           poolId: r.pool_id,
           poolTitle: pool?.title ?? null,
-          coverUrl: usePoolImageUrl(coverByPool.get(r.pool_id)),
+          coverUrl: poolImageUrl(coverByPool.get(r.pool_id)),
           cityName: city ? (lang === 'ar' ? city.name_ar : city.name_fr) : '',
           neighborhood: pool?.neighborhood ?? null,
           renter: renterById.get(r.renter_id) ?? null,

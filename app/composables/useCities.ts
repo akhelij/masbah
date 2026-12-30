@@ -10,7 +10,7 @@ import type { City } from '~/types/db'
 export function useCities() {
   const supabase = useSupabaseClient()
 
-  const { data, pending, error, refresh } = useAsyncData<City[]>('cities', async () => {
+  const ready = useAsyncData<City[]>('cities', async () => {
     const { data, error } = await supabase
       .from('cities')
       .select('id, name_fr, name_ar, slug, region, lat, lng, is_active')
@@ -20,6 +20,8 @@ export function useCities() {
     return (data ?? []) as unknown as City[]
   })
 
+  const { data, pending, error, refresh } = ready
+
   const cities = computed<City[]>(() => data.value ?? [])
-  return { cities, pending, error, refresh }
+  return { cities, pending, error, refresh, ready }
 }

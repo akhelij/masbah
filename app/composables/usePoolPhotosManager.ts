@@ -13,7 +13,9 @@ interface PhotoInsertRow {
 interface PoolPhotosQuery {
   from(table: 'pool_photos'): {
     insert(row: PhotoInsertRow): {
-      select(cols: string): { single(): Promise<{ data: unknown; error: { message: string } | null }> }
+      select(cols: string): {
+        single(): Promise<{ data: unknown; error: { message: string } | null }>
+      }
     }
     update(patch: { position?: number; is_cover?: boolean }): {
       eq(col: 'id', value: string): Promise<MutationResult>
@@ -25,10 +27,14 @@ interface PoolPhotosQuery {
 const PHOTO_COLUMNS = 'id, pool_id, storage_path, position, is_cover'
 const MAX_BYTES = 5 * 1024 * 1024
 const MAX_DIMENSION = 1600
-const WEBP_QUALITY = 0.82
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
-export type PhotoErrorCode = 'too_large' | 'bad_type' | 'decode_failed' | 'upload_failed' | 'db_failed'
+export type PhotoErrorCode =
+  | 'too_large'
+  | 'bad_type'
+  | 'decode_failed'
+  | 'upload_failed'
+  | 'db_failed'
 
 export class PhotoError extends Error {
   code: PhotoErrorCode
@@ -39,11 +45,11 @@ export class PhotoError extends Error {
 }
 
 /**
- * Resize an image to fit within MAX_DIMENSION (longest side) and re-encode as
- * WebP via a canvas. Returns the encoded Blob. Throws PhotoError('decode_failed')
- * if the browser cannot decode/encode the source.
+ * Resize an image to fit within MAX_DIMENSION (longest side) and re-encode it
+ * via a canvas (WebP, or JPEG on browsers that can't write WebP). Throws
+ * PhotoError('decode_failed') if the browser cannot decode/encode the source.
  */
-async function resizeToWebp(file: File): Promise<Blob> {
+async function resizePhoto(file: File): Promise<{ blob: Blob; ext: string }> {
   const bitmap = await createImageBitmap(file).catch(() => null)
   if (!bitmap) throw new PhotoError('decode_failed')
 
@@ -63,14 +69,12 @@ async function resizeToWebp(file: File): Promise<Blob> {
   ctx.drawImage(bitmap, 0, 0, targetW, targetH)
   bitmap.close?.()
 
-  const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob((b) => resolve(b), 'image/webp', WEBP_QUALITY)
-  )
-  if (!blob) throw new PhotoError('decode_failed')
-  return blob
+  const encoded = await encodePhoto(canvas)
+  if (!encoded) throw new PhotoError('decode_failed')
+  return encoded
 }
 
-/** List / upload (resize→webp) / reorder / setCover / delete pool photos. */
+/** List / upload (resize + re-encode) / reorder / setCover / delete pool photos. */
 export function usePoolPhotosManager(id: MaybeRefOrGetter<string>) {
   const supabase = useSupabaseClient()
   const writeClient = supabase as unknown as PoolPhotosQuery
@@ -88,8 +92,8 @@ export function usePoolPhotosManager(id: MaybeRefOrGetter<string>) {
   }
 
   /**
-   * Validate (≤5MB + image type), resize+convert to WebP, upload to
-   * `<pool_id>/<uuid>.webp`, then insert a pool_photos row. `nextPosition` is the
+   * Validate (≤5MB + image type), resize + re-encode, upload to
+   * `<pool_id>/<uuid>.<ext>`, then insert a pool_photos row. `nextPosition` is the
    * position to assign; the first photo of a pool becomes the cover.
    * Returns the created row.
    */
@@ -97,13 +101,13 @@ export function usePoolPhotosManager(id: MaybeRefOrGetter<string>) {
     if (file.size > MAX_BYTES) throw new PhotoError('too_large')
     if (file.type && !ACCEPTED_TYPES.includes(file.type)) throw new PhotoError('bad_type')
 
-    const blob = await resizeToWebp(file)
+    const { blob, ext } = await resizePhoto(file)
     if (blob.size > MAX_BYTES) throw new PhotoError('too_large')
 
-    const path = `${poolId.value}/${crypto.randomUUID()}.webp`
+    const path = `${poolId.value}/${crypto.randomUUID()}.${ext}`
     const { error: upErr } = await supabase.storage
       .from('pool-photos')
-      .upload(path, blob, { contentType: 'image/webp', upsert: false })
+      .upload(path, blob, { contentType: blob.type, upsert: false })
     if (upErr) throw new PhotoError('upload_failed')
 
     const { data, error: insErr } = await writeClient

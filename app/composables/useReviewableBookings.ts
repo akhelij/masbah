@@ -59,6 +59,7 @@ const EMPTY: ReviewableBookings = { asRenter: [], asOwner: [] }
  */
 export function useReviewableBookings() {
   const supabase = useSupabaseClient()
+  const poolImageUrl = usePoolImageUrl()
   const user = useSupabaseUser()
   const { locale } = useI18n()
 
@@ -191,7 +192,7 @@ export function useReviewableBookings() {
             bookingId: b.id,
             poolId: b.pool_id,
             poolTitle: pool?.title ?? null,
-            cover: usePoolImageUrl(coverByPool.get(b.pool_id)),
+            cover: poolImageUrl(coverByPool.get(b.pool_id)),
             date: b.date,
             slot: b.slot,
             targetType: 'pool' as const,
@@ -209,7 +210,7 @@ export function useReviewableBookings() {
             bookingId: b.id,
             poolId: b.pool_id,
             poolTitle: pool?.title ?? null,
-            cover: usePoolImageUrl(coverByPool.get(b.pool_id)),
+            cover: poolImageUrl(coverByPool.get(b.pool_id)),
             date: b.date,
             slot: b.slot,
             targetType: 'renter' as const,

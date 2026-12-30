@@ -21,6 +21,7 @@ const { detail, pending, error, refresh } = useOwnerPool(poolId)
 const { updatePool, setStatus } = usePoolMutations()
 const slotsApi = usePoolSlots(poolId)
 const photosApi = usePoolPhotosManager(poolId)
+const poolImageUrl = usePoolImageUrl()
 
 useSeoMeta({
   title: () => `${t('publish.seoTitle')} · Masbah`,
@@ -286,9 +287,7 @@ const slotList = computed(() =>
 const completion = computed(() =>
   computeCompletionScore(draft, photos.value.length, slotList.value)
 )
-const readiness = computed(() =>
-  publishReadiness(draft, photos.value.length, slotList.value)
-)
+const readiness = computed(() => publishReadiness(draft, photos.value.length, slotList.value))
 
 // ── Step navigation ─────────────────────────────────────────────────────────
 const TOTAL_STEPS = 8
@@ -352,8 +351,7 @@ async function onFilesSelected(e: Event): Promise<void> {
       const created = await photosApi.upload(file, photos.value.length, makeCover)
       photos.value.push(created)
     } catch (err) {
-      const code =
-        err instanceof PhotoError ? err.code : ('upload_failed' as PhotoError['code'])
+      const code = err instanceof PhotoError ? err.code : ('upload_failed' as PhotoError['code'])
       photoError.value = t(`publish.photos.error${codeToKey(code)}`)
     }
   }
@@ -427,11 +425,11 @@ function onDrop(index: number): void {
 
 const coverUrl = computed(() => {
   const cover = photos.value.find((p) => p.is_cover) ?? photos.value[0]
-  return cover ? usePoolImageUrl(cover.storage_path) : null
+  return cover ? poolImageUrl(cover.storage_path) : null
 })
 
-function photoUrl(p: PoolPhoto): string {
-  return usePoolImageUrl(p.storage_path) ?? p.storage_path
+function photoUrl(p: PoolPhoto): string | undefined {
+  return poolImageUrl(p.storage_path) ?? undefined
 }
 
 // ── Location pin → derive jittered public coords ────────────────────────────
@@ -468,7 +466,9 @@ const previewPrice = computed(() => {
   return enabled.length ? Math.min(...enabled) : null
 })
 const enabledSlotCount = computed(
-  () => (Object.keys(slots) as SlotKey[]).filter((k) => slots[k].enabled && slots[k].price_mad > 0).length
+  () =>
+    (Object.keys(slots) as SlotKey[]).filter((k) => slots[k].enabled && slots[k].price_mad > 0)
+      .length
 )
 
 // ── Publish ─────────────────────────────────────────────────────────────────
@@ -575,7 +575,12 @@ void router
     <template v-else>
       <header class="wiz-header">
         <div class="wiz-header-row">
-          <button class="icon-btn quit-btn" type="button" :aria-label="t('publish.quit')" @click="quit">
+          <button
+            class="icon-btn quit-btn"
+            type="button"
+            :aria-label="t('publish.quit')"
+            @click="quit"
+          >
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -666,9 +671,10 @@ void router
                     class="optcard"
                     :class="{ 'is-on': draft.type === pt.value }"
                     type="button"
-                    @click="(draft.type = pt.value), queueSave()"
+                    @click="((draft.type = pt.value), queueSave())"
                   >
-                    <span>{{ pt.emoji }}</span>{{ t(`publish.type.${pt.value}`) }}
+                    <span>{{ pt.emoji }}</span
+                    >{{ t(`publish.type.${pt.value}`) }}
                   </button>
                 </div>
               </div>
@@ -691,7 +697,7 @@ void router
                   maxlength="70"
                   :placeholder="t('publish.essential.titlePlaceholder')"
                   @input="queueSave"
-                >
+                />
                 <div class="helpers">
                   <div class="helper-good">{{ t('publish.essential.titleGood') }}</div>
                   <div class="helper-bad">{{ t('publish.essential.titleBad') }}</div>
@@ -731,7 +737,7 @@ void router
                   maxlength="70"
                   :placeholder="t('publish.essential.titlePlaceholder')"
                   @input="queueSave"
-                >
+                />
               </div>
               <div class="field">
                 <label class="label" for="f-desc">{{ t('publish.description.label') }}</label>
@@ -744,7 +750,9 @@ void router
                   @input="queueSave"
                 />
                 <span class="hint">{{ t('publish.description.hint') }}</span>
-                <span class="hint counter">{{ t('publish.description.counter', { n: descLength }) }}</span>
+                <span class="hint counter">{{
+                  t('publish.description.counter', { n: descLength })
+                }}</span>
               </div>
             </div>
           </section>
@@ -757,7 +765,9 @@ void router
 
             <div class="fields">
               <div class="field">
-                <label class="label" for="f-hood">{{ t('publish.location.neighborhoodLabel') }}</label>
+                <label class="label" for="f-hood">{{
+                  t('publish.location.neighborhoodLabel')
+                }}</label>
                 <input
                   id="f-hood"
                   v-model="draft.neighborhood as string"
@@ -765,7 +775,7 @@ void router
                   type="text"
                   :placeholder="t('publish.location.neighborhoodPlaceholder')"
                   @input="queueSave"
-                >
+                />
               </div>
 
               <div class="field">
@@ -777,7 +787,7 @@ void router
                   type="text"
                   :placeholder="t('publish.location.addressPlaceholder')"
                   @input="queueSave"
-                >
+                />
                 <div class="privacy-tip">
                   <svg
                     viewBox="0 0 24 24"
@@ -811,7 +821,9 @@ void router
                   </template>
                 </ClientOnly>
                 <span class="hint">{{
-                  draft.lat === null ? t('publish.location.pinUnset') : t('publish.location.pinHint')
+                  draft.lat === null
+                    ? t('publish.location.pinUnset')
+                    : t('publish.location.pinHint')
                 }}</span>
                 <span class="hint">{{ t('publish.location.approxNote') }}</span>
               </div>
@@ -834,17 +846,16 @@ void router
                 stroke-linejoin="round"
                 aria-hidden="true"
               >
-                <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z" />
+                <path
+                  d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"
+                />
               </svg>
               <span>{{ t('publish.photos.tip') }}</span>
             </div>
 
             <div class="photos-head">
               <span class="label">{{ t('publish.photos.yourPhotos') }}</span>
-              <span
-                class="photo-count t-sm"
-                :class="{ ok: photos.length >= 3 }"
-              >{{
+              <span class="photo-count t-sm" :class="{ ok: photos.length >= 3 }">{{
                 photos.length >= 3
                   ? t('publish.photos.countOk', { n: photos.length })
                   : t('publish.photos.count', { n: photos.length })
@@ -865,7 +876,7 @@ void router
                 @drop.prevent="onDrop(idx)"
                 @dragend="dragIndex = null"
               >
-                <img :src="photoUrl(p)" :alt="`${idx + 1}`">
+                <NuxtImg :src="photoUrl(p)" :alt="`${idx + 1}`" width="256" format="webp" />
                 <span v-if="p.is_cover" class="cov">{{ t('publish.photos.cover') }}</span>
                 <button
                   v-else
@@ -907,7 +918,9 @@ void router
                 >
                   <path d="M12 5v14M5 12h14" />
                 </svg>
-                <span>{{ uploading ? t('publish.photos.uploading') : t('publish.photos.add') }}</span>
+                <span>{{
+                  uploading ? t('publish.photos.uploading') : t('publish.photos.add')
+                }}</span>
               </button>
             </div>
             <input
@@ -917,7 +930,7 @@ void router
               multiple
               class="sr-file"
               @change="onFilesSelected"
-            >
+            />
           </section>
 
           <!-- STEP 5 · Pool -->
@@ -939,7 +952,7 @@ void router
                       step="0.5"
                       :aria-label="t('publish.pool.length')"
                       @input="queueSave"
-                    >
+                    />
                     <span class="dh">m</span>
                   </div>
                   <span class="dim-x">×</span>
@@ -952,7 +965,7 @@ void router
                       step="0.5"
                       :aria-label="t('publish.pool.width')"
                       @input="queueSave"
-                    >
+                    />
                     <span class="dh">m</span>
                   </div>
                 </div>
@@ -970,7 +983,7 @@ void router
                       step="0.1"
                       :aria-label="t('publish.pool.depthMin')"
                       @input="queueSave"
-                    >
+                    />
                     <span class="dh">m</span>
                   </div>
                   <span class="dim-x">→</span>
@@ -983,7 +996,7 @@ void router
                       step="0.1"
                       :aria-label="t('publish.pool.depthMax')"
                       @input="queueSave"
-                    >
+                    />
                     <span class="dh">m</span>
                   </div>
                 </div>
@@ -993,15 +1006,27 @@ void router
               <div class="toggle-card">
                 <label class="toggle-row">
                   <span>{{ t('publish.pool.heated') }}</span>
-                  <PToggle v-model="draft.heated" :aria-label="t('publish.pool.heated')" @update:model-value="queueSave" />
+                  <PToggle
+                    v-model="draft.heated"
+                    :aria-label="t('publish.pool.heated')"
+                    @update:model-value="queueSave"
+                  />
                 </label>
                 <label class="toggle-row">
                   <span>{{ t('publish.pool.covered') }}</span>
-                  <PToggle v-model="draft.covered" :aria-label="t('publish.pool.covered')" @update:model-value="queueSave" />
+                  <PToggle
+                    v-model="draft.covered"
+                    :aria-label="t('publish.pool.covered')"
+                    @update:model-value="queueSave"
+                  />
                 </label>
                 <label class="toggle-row">
                   <span>{{ t('publish.pool.childSafe') }}</span>
-                  <PToggle v-model="draft.child_safe" :aria-label="t('publish.pool.childSafe')" @update:model-value="queueSave" />
+                  <PToggle
+                    v-model="draft.child_safe"
+                    :aria-label="t('publish.pool.childSafe')"
+                    @update:model-value="queueSave"
+                  />
                 </label>
               </div>
 
@@ -1017,7 +1042,9 @@ void router
                       stroke-linejoin="round"
                       aria-hidden="true"
                     >
-                      <path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 10 8 10 8a13.2 13.2 0 0 1-1.67 2.68M6.6 6.6A13.2 13.2 0 0 0 2 12s3 8 10 8a9.1 9.1 0 0 0 5.4-1.6M3 3l18 18M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                      <path
+                        d="M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 10 8 10 8a13.2 13.2 0 0 1-1.67 2.68M6.6 6.6A13.2 13.2 0 0 0 2 12s3 8 10 8a9.1 9.1 0 0 0 5.4-1.6M3 3l18 18M9.9 9.9a3 3 0 0 0 4.2 4.2"
+                      />
                     </svg>
                     {{ t('publish.pool.shelteredTitle') }}
                   </span>
@@ -1074,13 +1101,20 @@ void router
                       type="number"
                       min="0"
                       :aria-label="t('publish.amenities.priceLabel')"
-                      @input="updateAmenityPrice(preset.key, ($event.target as HTMLInputElement).valueAsNumber)"
-                    >
+                      @input="
+                        updateAmenityPrice(
+                          preset.key,
+                          ($event.target as HTMLInputElement).valueAsNumber
+                        )
+                      "
+                    />
                     <span class="dh">DH</span>
                   </div>
                   <label class="perperson">
                     <PCheckbox
-                      :model-value="Boolean(draft.amenities.find((a) => a.key === preset.key)?.per_person)"
+                      :model-value="
+                        Boolean(draft.amenities.find((a) => a.key === preset.key)?.per_person)
+                      "
                       @update:model-value="toggleAmenityPerPerson(preset.key)"
                     />
                     <span class="t-sm">{{ t('publish.amenities.perPerson') }}</span>
@@ -1099,39 +1133,63 @@ void router
             <div class="toggle-card">
               <label class="toggle-row">
                 <span>{{ t('publish.rules.kids') }}</span>
-                <PToggle v-model="draft.rules.kids_allowed" :aria-label="t('publish.rules.kids')" @update:model-value="queueSave" />
+                <PToggle
+                  v-model="draft.rules.kids_allowed"
+                  :aria-label="t('publish.rules.kids')"
+                  @update:model-value="queueSave"
+                />
               </label>
               <label class="toggle-row">
                 <span>{{ t('publish.rules.music') }}</span>
-                <PToggle v-model="draft.rules.music_allowed" :aria-label="t('publish.rules.music')" @update:model-value="queueSave" />
+                <PToggle
+                  v-model="draft.rules.music_allowed"
+                  :aria-label="t('publish.rules.music')"
+                  @update:model-value="queueSave"
+                />
               </label>
               <label class="toggle-row">
                 <span>{{ t('publish.rules.events') }}</span>
-                <PToggle v-model="draft.rules.events_allowed" :aria-label="t('publish.rules.events')" @update:model-value="queueSave" />
+                <PToggle
+                  v-model="draft.rules.events_allowed"
+                  :aria-label="t('publish.rules.events')"
+                  @update:model-value="queueSave"
+                />
               </label>
               <label class="toggle-row">
                 <span>{{ t('publish.rules.pets') }}</span>
-                <PToggle v-model="draft.rules.pets_allowed" :aria-label="t('publish.rules.pets')" @update:model-value="queueSave" />
+                <PToggle
+                  v-model="draft.rules.pets_allowed"
+                  :aria-label="t('publish.rules.pets')"
+                  @update:model-value="queueSave"
+                />
               </label>
               <label class="toggle-row">
                 <span>{{ t('publish.pool.ownerPresent') }}</span>
-                <PToggle v-model="draft.owner_present" :aria-label="t('publish.pool.ownerPresent')" @update:model-value="queueSave" />
+                <PToggle
+                  v-model="draft.owner_present"
+                  :aria-label="t('publish.pool.ownerPresent')"
+                  @update:model-value="queueSave"
+                />
               </label>
             </div>
 
             <div class="plain-card">
               <label class="toggle-row">
                 <span>{{ t('publish.rules.quietHours') }}</span>
-                <PToggle v-model="quietEnabled" :aria-label="t('publish.rules.quietHours')" @update:model-value="queueSave" />
+                <PToggle
+                  v-model="quietEnabled"
+                  :aria-label="t('publish.rules.quietHours')"
+                  @update:model-value="queueSave"
+                />
               </label>
               <div v-if="quietEnabled" class="quiet-row">
                 <label class="field quiet-field">
                   <span class="t-sm muted">{{ t('publish.rules.quietFrom') }}</span>
-                  <input v-model="quietFrom" class="input" type="time" @input="queueSave">
+                  <input v-model="quietFrom" class="input" type="time" @input="queueSave" />
                 </label>
                 <label class="field quiet-field">
                   <span class="t-sm muted">{{ t('publish.rules.quietTo') }}</span>
-                  <input v-model="quietTo" class="input" type="time" @input="queueSave">
+                  <input v-model="quietTo" class="input" type="time" @input="queueSave" />
                 </label>
               </div>
             </div>
@@ -1198,7 +1256,7 @@ void router
                     :disabled="!slots[meta.key].enabled"
                     :aria-label="t('publish.pricing.priceLabel', { slot: t(meta.labelKey) })"
                     @input="queueSaveSlots"
-                  >
+                  />
                   <span class="dh">DH</span>
                 </div>
               </div>
@@ -1207,7 +1265,11 @@ void router
             <div class="plain-card weekend-card">
               <label class="toggle-row">
                 <span>{{ t('publish.pricing.weekendTitle') }}</span>
-                <PToggle v-model="weekendEnabled" :aria-label="t('publish.pricing.weekendTitle')" @update:model-value="queueSaveSlots" />
+                <PToggle
+                  v-model="weekendEnabled"
+                  :aria-label="t('publish.pricing.weekendTitle')"
+                  @update:model-value="queueSaveSlots"
+                />
               </label>
               <div v-if="weekendEnabled" class="weekend-row">
                 <span class="t-sm muted">{{ t('publish.pricing.weekendBody') }}</span>
@@ -1220,7 +1282,7 @@ void router
                     max="200"
                     :aria-label="t('publish.pricing.weekendPct')"
                     @input="queueSaveSlots"
-                  >
+                  />
                   <span class="dh">%</span>
                 </div>
               </div>
@@ -1236,20 +1298,33 @@ void router
             <span class="label preview-label">{{ t('publish.review.previewLabel') }}</span>
             <div class="preview-card pcard">
               <div class="preview-ph">
-                <img v-if="coverUrl" :src="coverUrl" alt="">
+                <NuxtImg v-if="coverUrl" :src="coverUrl" alt="" width="640" format="webp" />
                 <div v-else class="preview-noimg">{{ t('pool.noPhoto') }}</div>
                 <span v-if="draft.sheltered_from_view" class="badge badge-privacy preview-badge">
                   {{ t('pool.sheltered') }}
                 </span>
               </div>
               <div class="preview-body">
-                <strong class="preview-title">{{ draft.title || t('publish.essential.titlePlaceholder') }}</strong>
+                <strong class="preview-title">{{
+                  draft.title || t('publish.essential.titlePlaceholder')
+                }}</strong>
                 <div class="t-sm muted preview-loc">
-                  {{ [draft.neighborhood, selectedCity ? (locale === 'ar' ? selectedCity.name_ar : selectedCity.name_fr) : ''].filter(Boolean).join(', ') }}
+                  {{
+                    [
+                      draft.neighborhood,
+                      selectedCity
+                        ? locale === 'ar'
+                          ? selectedCity.name_ar
+                          : selectedCity.name_fr
+                        : '',
+                    ]
+                      .filter(Boolean)
+                      .join(', ')
+                  }}
                 </div>
                 <div v-if="previewPrice !== null" class="preview-price">
                   <span class="muted t-sm">{{ t('common.from') }}</span>
-                  <strong>{{ t('common.priceFmt', { n: previewPrice.toLocaleString(locale) }) }}</strong>
+                  <strong>{{ t('common.priceFmt', { n: formatNumber(previewPrice) }) }}</strong>
                   <span class="muted t-sm">{{ t('common.perSlot') }}</span>
                 </div>
               </div>
@@ -1259,32 +1334,93 @@ void router
             <div class="checks">
               <div class="vcheck" :class="{ off: photos.length < 3 }">
                 <span class="ic" :class="photos.length >= 3 ? 'ok' : 'no'">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
                 </span>
-                <span>{{ t('publish.readiness.doneTitle') }} <span class="muted">· {{ t('publish.readiness.donePhotos', { n: photos.length }) }}</span></span>
+                <span
+                  >{{ t('publish.readiness.doneTitle') }}
+                  <span class="muted"
+                    >· {{ t('publish.readiness.donePhotos', { n: photos.length }) }}</span
+                  ></span
+                >
               </div>
               <div class="vcheck" :class="{ off: enabledSlotCount === 0 }">
                 <span class="ic" :class="enabledSlotCount > 0 ? 'ok' : 'no'">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
                 </span>
-                <span>{{ t('publish.readiness.slot') }} <span class="muted">· {{ t('publish.readiness.doneSlots', { n: enabledSlotCount }) }}</span></span>
+                <span
+                  >{{ t('publish.readiness.slot') }}
+                  <span class="muted"
+                    >· {{ t('publish.readiness.doneSlots', { n: enabledSlotCount }) }}</span
+                  ></span
+                >
               </div>
               <div class="vcheck" :class="{ off: !readiness.hasCity }">
                 <span class="ic" :class="readiness.hasCity ? 'ok' : 'no'">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
                 </span>
                 <span>{{ t('publish.readiness.doneLocation') }}</span>
               </div>
               <div class="vcheck" :class="{ off: !readiness.hasTitle }">
                 <span class="ic" :class="readiness.hasTitle ? 'ok' : 'no'">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
                 </span>
                 <span>{{ t('publish.readiness.title') }}</span>
               </div>
             </div>
 
             <p class="cash-reminder t-sm muted">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" /><circle cx="12" cy="12" r="2.5" /></svg>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="2" y="5" width="20" height="14" rx="3" />
+                <circle cx="12" cy="12" r="2.5" />
+              </svg>
               {{ t('publish.review.cashReminder') }}
             </p>
 
@@ -1297,6 +1433,9 @@ void router
             </div>
             <p v-if="publishError" class="photo-error">{{ publishError }}</p>
           </section>
+
+          <!-- Stuck? Finish on WhatsApp instead (hidden when no number is set) -->
+          <HostWhatsAppButton class="btn-secondary btn-sm wiz-whatsapp" />
         </div>
       </div>
 
@@ -1305,7 +1444,17 @@ void router
         <div class="wiz-foot-inner">
           <PButton v-if="step > 1" variant="ghost" class="back-btn" @click="prevStep">
             <template #icon>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m15 18-6-6 6-6" />
+              </svg>
             </template>
             {{ t('publish.back') }}
           </PButton>
@@ -1542,6 +1691,12 @@ void router
   color: #fff;
 }
 
+.wiz-whatsapp {
+  margin-top: 1.4rem;
+}
+.wiz-whatsapp :deep(svg) {
+  color: var(--wa-deep);
+}
 .wiz-content {
   min-width: 0;
   max-width: 620px;
@@ -1627,7 +1782,7 @@ void router
   border: 1.5px solid var(--line-strong);
   border-radius: var(--r-md);
   padding: 0.78rem 0.9rem;
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: var(--ink);
   min-height: 120px;
   resize: vertical;

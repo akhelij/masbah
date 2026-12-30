@@ -31,6 +31,7 @@ export interface PublicProfile {
  */
 export function usePublicProfile(idRef: MaybeRefOrGetter<string>) {
   const supabase = useSupabaseClient()
+  const poolImageUrl = usePoolImageUrl()
   const { locale } = useI18n()
 
   const memberId = computed(() => toValue(idRef))
@@ -168,7 +169,7 @@ export function usePublicProfile(idRef: MaybeRefOrGetter<string>) {
           neighborhood: p.neighborhood,
           approxLat: p.approx_lat,
           approxLng: p.approx_lng,
-          coverUrl: usePoolImageUrl(coverByPool.get(p.id)),
+          coverUrl: poolImageUrl(coverByPool.get(p.id)),
           priceFrom: minPriceByPool.get(p.id) ?? null,
           rating: rating ? Number(rating.avg_rating) : null,
           reviewCount: rating ? rating.review_count : 0,

@@ -37,6 +37,7 @@ export interface PoolFilters {
  */
 export function usePools(filters: PoolFilters | Ref<PoolFilters> = {}) {
   const supabase = useSupabaseClient()
+  const poolImageUrl = usePoolImageUrl()
   const { locale } = useI18n()
 
   const filtersRef = computed<PoolFilters>(() => unref(filters) ?? {})
@@ -126,12 +127,12 @@ export function usePools(filters: PoolFilters | Ref<PoolFilters> = {}) {
       }
 
       const minPriceByPool = new Map<string, number>()
-      const slotsByPool = new Map<string, Set<SlotKey>>()
+      const slotPriceByPool = new Map<string, Map<SlotKey, number>>()
       for (const s of slots) {
         const prev = minPriceByPool.get(s.pool_id)
         if (prev === undefined || s.price_mad < prev) minPriceByPool.set(s.pool_id, s.price_mad)
-        if (!slotsByPool.has(s.pool_id)) slotsByPool.set(s.pool_id, new Set())
-        slotsByPool.get(s.pool_id)!.add(s.slot)
+        if (!slotPriceByPool.has(s.pool_id)) slotPriceByPool.set(s.pool_id, new Map())
+        slotPriceByPool.get(s.pool_id)!.set(s.slot, s.price_mad)
       }
 
       const ratingByPool = new Map<string, { avg: number; count: number }>()
@@ -158,8 +159,10 @@ export function usePools(filters: PoolFilters | Ref<PoolFilters> = {}) {
           neighborhood: p.neighborhood,
           approxLat: p.approx_lat,
           approxLng: p.approx_lng,
-          coverUrl: usePoolImageUrl(coverByPool.get(p.id)),
-          priceFrom: minPriceByPool.get(p.id) ?? null,
+          coverUrl: poolImageUrl(coverByPool.get(p.id)),
+          // With a slot filter on, show, filter and sort by THAT slot's price.
+          priceFrom:
+            (f.slot ? slotPriceByPool.get(p.id)?.get(f.slot) : minPriceByPool.get(p.id)) ?? null,
           rating: rating ? rating.avg : null,
           reviewCount: rating ? rating.count : 0,
           maxGuests: p.max_guests,
@@ -173,7 +176,7 @@ export function usePools(filters: PoolFilters | Ref<PoolFilters> = {}) {
 
       // ── Client-side filters that depend on the stitched data ──────────
       if (f.slot) {
-        items = items.filter((it) => slotsByPool.get(it.id)?.has(f.slot as SlotKey))
+        items = items.filter((it) => slotPriceByPool.get(it.id)?.has(f.slot as SlotKey))
       }
       if (typeof f.minPrice === 'number') {
         items = items.filter(

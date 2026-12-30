@@ -8,12 +8,13 @@ const config = useRuntimeConfig()
 
 // ── Data ────────────────────────────────────────────────────────────────
 const { pools: featured, pending: featuredPending, error: featuredError } = useFeaturedPools(6)
-const { cities } = useCities()
+const { liveCities } = useLiveCities()
+const { matchCity } = useCityMatch()
 const { favoriteIdSet } = useFavorites()
 const { toggle } = useToggleFavorite()
 
-// A small curated set of popular cities (fallback slugs if the DB is empty).
-const popularCities = computed(() => cities.value.slice(0, 8))
+// Only cities where a visitor can book today; the section hides when there are none.
+const popularCities = computed(() => liveCities.value.slice(0, 8))
 
 // ── Search bar ──────────────────────────────────────────────────────────
 const searchCity = ref('')
@@ -29,8 +30,16 @@ const slotOptions = computed(() => [
 
 function submitSearch(): void {
   const params = new URLSearchParams()
-  const city = searchCity.value.trim()
-  if (city) params.set('city', city)
+  const text = searchCity.value.trim()
+  const match = matchCity(text)
+  // Known city, no slot → its landing page. With a slot → /search, which can filter.
+  if (match && !searchSlot.value) {
+    navigateTo(localePath(`/piscines/${match.slug}`))
+    return
+  }
+  // /search expects `city` to be a slug; any other text is a free-text `q`.
+  if (match) params.set('city', match.slug)
+  else if (text) params.set('q', text)
   if (searchSlot.value) params.set('slot', searchSlot.value)
   const qs = params.toString()
   navigateTo(localePath(`/search${qs ? `?${qs}` : ''}`))
@@ -88,7 +97,7 @@ useHead(() => ({
             publisher: { '@id': `${config.public.siteUrl}/#organization` },
             potentialAction: {
               '@type': 'SearchAction',
-              target: `${config.public.siteUrl}/${locale.value}/search?city={search_term_string}`,
+              target: `${config.public.siteUrl}/${locale.value}/search?q={search_term_string}`,
               'query-input': 'required name=search_term_string',
             },
           },
@@ -126,52 +135,72 @@ useHead(() => ({
             mainEntity: [
               {
                 '@type': 'Question',
-                name: locale.value === 'ar' ? 'كيفاش كنحجزو مسبح فمصباح؟' : 'Comment réserver une piscine sur Masbah ?',
+                name:
+                  locale.value === 'ar'
+                    ? 'كيفاش كنحجزو مسبح فمصباح؟'
+                    : 'Comment réserver une piscine sur Masbah ?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: locale.value === 'ar'
-                    ? 'باش تحجز مسبح فمصباح، كتبحث بالمدينة والوقت اللي بغيتي، كتختار المسبح اللي عجبك، وكتبعت طلب الحجز. المضيف كيرد عليك فواتساب أو بالتلفون باش يأكد. الدفع كيكون نقداً فالمكان، بدون دفع عبر الإنترنت.'
-                    : 'Pour réserver une piscine sur Masbah, recherchez par ville et créneau, choisissez la piscine qui vous plaît, et envoyez une demande de réservation. L\'hôte vous confirme par WhatsApp ou téléphone. Le paiement se fait en espèces sur place, sans paiement en ligne.',
+                  text:
+                    locale.value === 'ar'
+                      ? 'باش تحجز مسبح فمصباح، كتبحث بالمدينة والوقت اللي بغيتي، كتختار المسبح اللي عجبك، وكتبعت طلب الحجز. المضيف كيرد عليك فواتساب أو بالتلفون باش يأكد. الدفع كيكون نقداً فالمكان، بدون دفع عبر الإنترنت.'
+                      : "Pour réserver une piscine sur Masbah, recherchez par ville et créneau, choisissez la piscine qui vous plaît, et envoyez une demande de réservation. L'hôte vous confirme par WhatsApp ou téléphone. Le paiement se fait en espèces sur place, sans paiement en ligne.",
                 },
               },
               {
                 '@type': 'Question',
-                name: locale.value === 'ar' ? 'واش خاصني نخلص على الإنترنت؟' : 'Faut-il payer en ligne ?',
+                name:
+                  locale.value === 'ar'
+                    ? 'واش خاصني نخلص على الإنترنت؟'
+                    : 'Faut-il payer en ligne ?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: locale.value === 'ar'
-                    ? 'لا. مصباح ما كيخلصش على الإنترنت. كتخلص نقداً عند المضيف فنهار الحجز.'
-                    : 'Non. Masbah ne prend aucun paiement en ligne. Vous réglez en espèces directement auprès de l\'hôte le jour de la réservation.',
+                  text:
+                    locale.value === 'ar'
+                      ? 'لا. مصباح ما كيخلصش على الإنترنت. كتخلص نقداً عند المضيف فنهار الحجز.'
+                      : "Non. Masbah ne prend aucun paiement en ligne. Vous réglez en espèces directement auprès de l'hôte le jour de la réservation.",
                 },
               },
               {
                 '@type': 'Question',
-                name: locale.value === 'ar' ? 'شحال كيكلف استئجار مسبح خاص فالمغرب؟' : 'Combien coûte la location d\'une piscine privée au Maroc ?',
+                name:
+                  locale.value === 'ar'
+                    ? 'شحال كيكلف استئجار مسبح خاص فالمغرب؟'
+                    : "Combien coûte la location d'une piscine privée au Maroc ?",
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: locale.value === 'ar'
-                    ? 'الأثمنة كتبدأ من 250 درهم للصباح فالمدن الصغيرة، حتى 2000 درهم للنهار كامل فالفيلات الراقية بمراكش. المتوسط فالدار البيضاء هو 400-800 درهم للوقت.'
-                    : 'Les prix varient de 250 DH la matinée dans les petites villes à 2 000 DH la journée complète pour les villas haut de gamme à Marrakech. La moyenne à Casablanca est de 400-800 DH le créneau.',
+                  text:
+                    locale.value === 'ar'
+                      ? 'الأثمنة كتبدأ من 250 درهم للصباح فالمدن الصغيرة، حتى 2000 درهم للنهار كامل فالفيلات الراقية بمراكش. المتوسط فالدار البيضاء هو 400-800 درهم للوقت.'
+                      : 'Les prix varient de 250 DH la matinée dans les petites villes à 2 000 DH la journée complète pour les villas haut de gamme à Marrakech. La moyenne à Casablanca est de 400-800 DH le créneau.',
                 },
               },
               {
                 '@type': 'Question',
-                name: locale.value === 'ar' ? 'واش كنقدر نلغي الحجز؟' : 'Peut-on annuler une réservation ?',
+                name:
+                  locale.value === 'ar'
+                    ? 'واش كنقدر نلغي الحجز؟'
+                    : 'Peut-on annuler une réservation ?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: locale.value === 'ar'
-                    ? 'إيه، الإلغاء مجاني. حيث ما كتخلص والو مسبقاً، غير خاصك تخبر المضيف فوقت معقول.'
-                    : 'Oui, l\'annulation est gratuite. Comme vous n\'avez rien payé à l\'avance, il suffit de prévenir l\'hôte dans un délai raisonnable.',
+                  text:
+                    locale.value === 'ar'
+                      ? 'إيه، الإلغاء مجاني. حيث ما كتخلص والو مسبقاً، غير خاصك تخبر المضيف فوقت معقول.'
+                      : "Oui, l'annulation est gratuite. Comme vous n'avez rien payé à l'avance, il suffit de prévenir l'hôte dans un délai raisonnable.",
                 },
               },
               {
                 '@type': 'Question',
-                name: locale.value === 'ar' ? 'كيفاش نولي مضيف فمصباح؟' : 'Comment devenir hôte sur Masbah ?',
+                name:
+                  locale.value === 'ar'
+                    ? 'كيفاش نولي مضيف فمصباح؟'
+                    : 'Comment devenir hôte sur Masbah ?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: locale.value === 'ar'
-                    ? 'سهل! دير حساب، صاوب إعلان ديال المسبح ديالك بصور ووصف وثمن، وفعّل الأوقات اللي بغيتي. غادي تستقبل طلبات الحجز فواتساب أو بالتلفون. التسجيل مجاني تماماً.'
-                    : 'C\'est simple ! Créez un compte, publiez votre annonce avec photos, description et tarifs, et activez les créneaux disponibles. Vous recevez les demandes par WhatsApp ou téléphone. L\'inscription est 100 % gratuite.',
+                  text:
+                    locale.value === 'ar'
+                      ? 'سهل! دير حساب، صاوب إعلان ديال المسبح ديالك بصور ووصف وثمن، وفعّل الأوقات اللي بغيتي. غادي تستقبل طلبات الحجز فواتساب أو بالتلفون. التسجيل مجاني تماماً.'
+                      : "C'est simple ! Créez un compte, publiez votre annonce avec photos, description et tarifs, et activez les créneaux disponibles. Vous recevez les demandes par WhatsApp ou téléphone. L'inscription est 100 % gratuite.",
                 },
               },
             ],
@@ -323,7 +352,7 @@ useHead(() => ({
       </svg>
     </section>
 
-<!-- ═══════════ STATS / TRUST BAR ═══════════ -->
+    <!-- ═══════════ STATS / TRUST BAR ═══════════ -->
     <section class="wrap stats-bar">
       <div class="stats-grid">
         <div class="stat">
@@ -357,7 +386,7 @@ useHead(() => ({
         <NuxtLink
           v-for="c in popularCities"
           :key="c.id"
-          :to="localePath(`/search?city=${encodeURIComponent(c.slug)}`)"
+          :to="localePath(`/piscines/${c.slug}`)"
           class="chip city-chip"
         >
           <svg
@@ -459,8 +488,15 @@ useHead(() => ({
       <div class="why-grid">
         <div class="why-card">
           <span class="why-ico">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="M12 2 4 5v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V5l-8-3Z"/>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M12 2 4 5v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V5l-8-3Z" />
             </svg>
           </span>
           <h3 class="why-title">{{ t('home.why.b1Title') }}</h3>
@@ -468,10 +504,17 @@ useHead(() => ({
         </div>
         <div class="why-card">
           <span class="why-ico why-ico-aqua">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="18" rx="2.5"/>
-              <path d="M16 2v4M8 2v4M3 10h18"/>
-              <path d="m9 16 2 2 4-4"/>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2.5" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+              <path d="m9 16 2 2 4-4" />
             </svg>
           </span>
           <h3 class="why-title">{{ t('home.why.b2Title') }}</h3>
@@ -479,9 +522,16 @@ useHead(() => ({
         </div>
         <div class="why-card">
           <span class="why-ico why-ico-amber">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <rect x="2" y="5" width="20" height="14" rx="3"/>
-              <circle cx="12" cy="12" r="2.5"/>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <rect x="2" y="5" width="20" height="14" rx="3" />
+              <circle cx="12" cy="12" r="2.5" />
             </svg>
           </span>
           <h3 class="why-title">{{ t('home.why.b3Title') }}</h3>
@@ -489,11 +539,18 @@ useHead(() => ({
         </div>
         <div class="why-card">
           <span class="why-ico why-ico-green">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-              <circle cx="9" cy="7" r="4"/>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
             </svg>
           </span>
           <h3 class="why-title">{{ t('home.why.b4Title') }}</h3>
@@ -578,52 +635,29 @@ useHead(() => ({
       </div>
     </section>
 
-    <!-- ═══════════ SOCIAL PROOF ═══════════ -->
-    <section class="wrap section proof-section">
-      <div class="sec-head-center">
-        <span class="t-over">{{ t('home.proof.over') }}</span>
-        <h2 class="t-h2" style="margin-top: 0.3rem">{{ t('home.proof.title') }}</h2>
-      </div>
-      <div class="proof-grid">
-        <div class="proof-card">
-          <div class="proof-stars">★★★★★</div>
-          <p class="proof-quote">{{ t('home.proof.q1') }}</p>
-          <div class="proof-author">
-            <span class="proof-name">{{ t('home.proof.a1Name') }}</span>
-            <span class="proof-meta">{{ t('home.proof.a1Meta') }}</span>
-          </div>
-        </div>
-        <div class="proof-card">
-          <div class="proof-stars">★★★★★</div>
-          <p class="proof-quote">{{ t('home.proof.q2') }}</p>
-          <div class="proof-author">
-            <span class="proof-name">{{ t('home.proof.a2Name') }}</span>
-            <span class="proof-meta">{{ t('home.proof.a2Meta') }}</span>
-          </div>
-        </div>
-        <div class="proof-card">
-          <div class="proof-stars">★★★★★</div>
-          <p class="proof-quote">{{ t('home.proof.q3') }}</p>
-          <div class="proof-author">
-            <span class="proof-name">{{ t('home.proof.a3Name') }}</span>
-            <span class="proof-meta">{{ t('home.proof.a3Meta') }}</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- ═══════════ HOST CTA ═══════════ -->
     <section class="wrap section">
       <div class="host-cta-band">
         <div class="host-cta-inner">
           <div class="host-cta-copy">
-            <span class="t-over" style="color: rgba(255,255,255,0.85)">{{ t('home.hostCta.over') }}</span>
+            <span class="t-over" style="color: rgba(255, 255, 255, 0.85)">{{
+              t('home.hostCta.over')
+            }}</span>
             <h2 class="host-cta-title">{{ t('home.hostCta.title') }}</h2>
-            <p class="t-bodyl" style="color: rgba(255,255,255,0.92); margin-top: 0.5rem">{{ t('home.hostCta.subtitle') }}</p>
+            <p class="t-bodyl" style="color: rgba(255, 255, 255, 0.92); margin-top: 0.5rem">
+              {{ t('home.hostCta.subtitle') }}
+            </p>
             <div class="host-cta-row">
               <NuxtLink :to="localePath('/devenir-hote')" class="btn btn-white btn-lg">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                  <path d="M12 5v14M5 12h14"/>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14M5 12h14" />
                 </svg>
                 {{ t('home.hostCta.cta') }}
               </NuxtLink>
@@ -651,8 +685,16 @@ useHead(() => ({
         <details class="faq">
           <summary>
             {{ t('home.faq.q1') }}
-            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="m6 9 6 6 6-6"/>
+            <svg
+              class="chev"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
             </svg>
           </summary>
           <p class="faq-ans">{{ t('home.faq.a1') }}</p>
@@ -660,8 +702,16 @@ useHead(() => ({
         <details class="faq">
           <summary>
             {{ t('home.faq.q2') }}
-            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="m6 9 6 6 6-6"/>
+            <svg
+              class="chev"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
             </svg>
           </summary>
           <p class="faq-ans">{{ t('home.faq.a2') }}</p>
@@ -669,8 +719,16 @@ useHead(() => ({
         <details class="faq">
           <summary>
             {{ t('home.faq.q3') }}
-            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="m6 9 6 6 6-6"/>
+            <svg
+              class="chev"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
             </svg>
           </summary>
           <p class="faq-ans">{{ t('home.faq.a3') }}</p>
@@ -678,8 +736,16 @@ useHead(() => ({
         <details class="faq">
           <summary>
             {{ t('home.faq.q4') }}
-            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="m6 9 6 6 6-6"/>
+            <svg
+              class="chev"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
             </svg>
           </summary>
           <p class="faq-ans">{{ t('home.faq.a4') }}</p>
@@ -687,8 +753,16 @@ useHead(() => ({
         <details class="faq">
           <summary>
             {{ t('home.faq.q5') }}
-            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="m6 9 6 6 6-6"/>
+            <svg
+              class="chev"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
             </svg>
           </summary>
           <p class="faq-ans">{{ t('home.faq.a5') }}</p>
@@ -1076,59 +1150,6 @@ useHead(() => ({
   font-size: 1.1rem;
   font-weight: 700;
   margin-top: 0.2rem;
-}
-
-/* ── Social Proof ─────────────────────────────────────────────────── */
-.proof-section {
-  max-width: 920px;
-  margin-inline: auto;
-}
-.proof-grid {
-  display: grid;
-  gap: 1rem;
-}
-@media (min-width: 768px) {
-  .proof-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-.proof-card {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: var(--r-2xl);
-  padding: 1.4rem;
-  box-shadow: var(--sh-sm);
-  display: flex;
-  flex-direction: column;
-}
-.proof-stars {
-  color: #f59e0b;
-  font-size: 1.1rem;
-  letter-spacing: 0.1em;
-  margin-bottom: 0.6rem;
-}
-.proof-quote {
-  font-style: italic;
-  color: var(--ink);
-  line-height: 1.6;
-  flex: 1;
-  font-size: 0.95rem;
-}
-.proof-author {
-  margin-top: 1rem;
-  padding-top: 0.8rem;
-  border-top: 1px solid var(--line);
-}
-.proof-name {
-  display: block;
-  font-weight: 700;
-  font-size: 0.9rem;
-}
-.proof-meta {
-  display: block;
-  font-size: 0.82rem;
-  color: var(--ink-muted);
-  margin-top: 0.15rem;
 }
 
 /* ── Host CTA Band ────────────────────────────────────────────────── */

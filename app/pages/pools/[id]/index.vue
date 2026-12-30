@@ -26,7 +26,9 @@ const callContactRpc = supabase.rpc.bind(supabase) as unknown as (
 ) => PoolContactResult
 
 const id = computed(() => String(route.params.id))
-const { detail, pending, refresh } = usePool(id)
+const { detail, pending, error: poolError, refresh, ready } = usePool(id)
+useServerStatus(ready, { missing: () => !detail.value, failed: () => !!poolError.value })
+const isDemo = computed(() => isDemoPool(id.value))
 
 // ── Favorites ───────────────────────────────────────────────────────────
 const { favoriteIdSet } = useFavorites()
@@ -51,10 +53,18 @@ const SLOT_LABELS: Record<SlotKey, string> = {
   full_day: 'slots.fullDay',
 }
 
+const SLOT_HOURS: Record<SlotKey, string> = {
+  morning: 'slots.morningSub',
+  afternoon: 'slots.afternoonSub',
+  evening: 'slots.eveningSub',
+  full_day: 'slots.fullDaySub',
+}
+
 const slotOptions = computed(() =>
   (detail.value?.slots ?? []).map((s) => ({
     key: s.slot,
     label: t(SLOT_LABELS[s.slot]),
+    hours: t(SLOT_HOURS[s.slot]),
     sub: formatMad(s.price_mad, locale.value),
   }))
 )
@@ -388,20 +398,34 @@ const locationLine = computed(() => {
 const pageTitle = computed(() => {
   const d = detail.value
   if (!d) return 'Masbah'
-  return `${d.pool.title} — ${d.cityName} | Masbah`
+  const name = d.pool.title.replace(/[\s.,;:!-]+$/, '')
+  return `${t('pool.seo.title', { city: d.cityName, name })} | Masbah`
 })
 const pageDescription = computed(() => {
   const d = detail.value
   if (!d) return t('home.subtitle')
-  return d.pool.description?.slice(0, 160) ?? t('home.subtitle')
+  const facts =
+    d.priceFrom != null
+      ? t('pool.seo.desc', {
+          city: d.cityName,
+          guests: d.pool.max_guests,
+          price: formatNumber(d.priceFrom),
+        })
+      : ''
+  return `${facts} ${d.pool.description ?? ''}`.trim().slice(0, 160) || t('home.subtitle')
 })
 
+const shareImage = useShareImage()
 useSeoMeta({
+  robots: () => (isDemo.value ? 'noindex, follow' : undefined),
   title: () => pageTitle.value,
   description: () => pageDescription.value,
   ogTitle: () => pageTitle.value,
   ogDescription: () => pageDescription.value,
-  ogImage: () => detail.value?.coverUrl ?? `${config.public.siteUrl}/pwa-512x512.png`,
+  ogImage: () =>
+    detail.value?.coverUrl
+      ? shareImage(detail.value.coverUrl)
+      : `${config.public.siteUrl}/pwa-512x512.png`,
   ogType: 'website',
   twitterCard: 'summary_large_image',
 })
@@ -411,7 +435,9 @@ const jsonLd = computed(() => {
   if (!d) return null
   const base = config.public.siteUrl
   const currentPath = `${base}${localePath(`/pools/${id.value}`)}`
-  const cityPath = `${base}${localePath(`/piscines/${d.citySlug}`)}`
+  const cityPath = d.city
+    ? `${base}${localePath(`/piscines/${d.city.slug}`)}`
+    : `${base}${localePath('/search')}`
 
   const productLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -459,7 +485,7 @@ const jsonLd = computed(() => {
       {
         '@type': 'ListItem',
         position: 2,
-        name: d.cityName,
+        name: d.cityName || t('nav.explore'),
         item: cityPath,
       },
       {
@@ -471,7 +497,10 @@ const jsonLd = computed(() => {
     ],
   }
 
-  return { '@context': 'https://schema.org', '@graph': [productLd, breadcrumbLd] }
+  return {
+    '@context': 'https://schema.org',
+    '@graph': isDemo.value ? [breadcrumbLd] : [productLd, breadcrumbLd],
+  }
 })
 
 useHead(() => ({
@@ -568,7 +597,7 @@ useHead(() => ({
         </div>
       </div>
 
-      <main class="wrap detail-grid">
+      <div class="wrap detail-grid">
         <!-- ░ LEFT ░ -->
         <div class="detail-main">
           <!-- 2 · HEADER -->
@@ -640,14 +669,15 @@ useHead(() => ({
             </div>
 
             <div class="meta-row">
+              <span v-if="isDemo" class="badge badge-privacy">{{ t('pool.demo.badge') }}</span>
               <PRating
-                v-if="detail.rating != null"
+                v-else-if="detail.rating != null"
                 :rating="detail.rating"
                 :count="detail.reviewCount"
                 size="sm"
                 show-value
               />
-              <span v-if="detail.rating != null" aria-hidden="true">·</span>
+              <span v-if="isDemo || detail.rating != null" aria-hidden="true">·</span>
               <span class="loc">
                 <svg
                   viewBox="0 0 24 24"
@@ -686,7 +716,7 @@ useHead(() => ({
                     {{ detail.owner.full_name || t('pool.owner.title') }}
                   </NuxtLink>
                   <strong v-else class="owner-name">{{ t('pool.owner.title') }}</strong>
-                  <span v-if="detail.owner?.phone_verified" class="badge badge-phone">
+                  <span v-if="detail.owner?.phone_verified && !isDemo" class="badge badge-phone">
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"
@@ -707,7 +737,7 @@ useHead(() => ({
               </div>
             </div>
 
-            <template v-if="detail.pool.direct_contact_enabled">
+            <template v-if="detail.pool.direct_contact_enabled && !isDemo">
               <p class="t-sm muted owner-reassure">{{ t('pool.owner.reassure') }}</p>
               <div class="owner-actions">
                 <button
@@ -748,7 +778,7 @@ useHead(() => ({
               </p>
             </template>
 
-            <div v-else class="owner-locked">
+            <div v-else-if="!isDemo" class="owner-locked">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -954,8 +984,8 @@ useHead(() => ({
             </div>
           </div>
 
-          <!-- 11 · REVIEWS -->
-          <div class="sec">
+          <!-- 11 · REVIEWS (demo listings carry seed reviews: never show them) -->
+          <div v-if="!isDemo" class="sec">
             <h2 class="reviews-head">
               <svg viewBox="0 0 24 24" fill="var(--amber)" aria-hidden="true">
                 <path
@@ -1121,7 +1151,7 @@ useHead(() => ({
               {{ t('common.perSlot') }}
             </span>
           </div>
-          <div v-if="detail.rating != null" class="bc-rating">
+          <div v-if="detail.rating != null && !isDemo" class="bc-rating">
             <PRating :rating="detail.rating" :count="detail.reviewCount" size="sm" show-value />
           </div>
 
@@ -1134,11 +1164,21 @@ useHead(() => ({
             </p>
           </div>
 
-          <PButton block size="lg" style="margin-top: 0.9rem" @click="onReserve">
+          <template v-if="isDemo">
+            <p class="t-sm muted" style="margin-top: 0.9rem">{{ t('pool.demo.body') }}</p>
+            <NuxtLink
+              :to="localePath('/search')"
+              class="btn btn-primary btn-block"
+              style="margin-top: 0.6rem"
+            >
+              {{ t('pool.demo.cta') }}
+            </NuxtLink>
+          </template>
+          <PButton v-else block size="lg" style="margin-top: 0.9rem" @click="onReserve">
             {{ t('pool.requestToBook') }}
           </PButton>
           <PButton
-            v-if="detail.pool.direct_contact_enabled"
+            v-if="detail.pool.direct_contact_enabled && !isDemo"
             variant="whatsapp"
             block
             :loading="contactPending"
@@ -1172,7 +1212,7 @@ useHead(() => ({
           </div>
           <p class="t-sm muted bc-nocharge">{{ t('pool.noCharge') }}</p>
         </aside>
-      </main>
+      </div>
 
       <!-- ░░ STICKY ACTION BAR (mobile) ░░ -->
       <div class="actionbar listing-actionbar lg:hidden">
@@ -1182,7 +1222,7 @@ useHead(() => ({
           <div v-if="selectedSlotRow" class="muted ab-slot">{{ t('common.perSlot') }}</div>
         </div>
         <PIconButton
-          v-if="detail.pool.direct_contact_enabled"
+          v-if="detail.pool.direct_contact_enabled && !isDemo"
           variant="whatsapp"
           :label="t('pool.owner.whatsapp')"
           class="ab-wa"
@@ -1194,7 +1234,10 @@ useHead(() => ({
             />
           </svg>
         </PIconButton>
-        <PButton class="ab-reserve" @click="onReserve">{{ t('pool.reserve') }}</PButton>
+        <NuxtLink v-if="isDemo" :to="localePath('/search')" class="btn btn-primary ab-reserve">
+          {{ t('pool.demo.cta') }}
+        </NuxtLink>
+        <PButton v-else class="ab-reserve" @click="onReserve">{{ t('pool.reserve') }}</PButton>
       </div>
     </template>
   </div>

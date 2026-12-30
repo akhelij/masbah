@@ -200,7 +200,9 @@ watch(
     childSafeModel.value = boolParam(q.enfants)
     sortModel.value = SORT_VALUES.includes(strParam(q.sort) as SortValue)
       ? (strParam(q.sort) as SortValue)
-      : 'recent'
+      : sortModel.value === 'nearest'
+        ? 'nearest' // never in the URL, so a query change must not reset it
+        : 'recent'
     qModel.value = strParam(q.q)
   }
 )
@@ -229,6 +231,9 @@ const sortOptions = computed(() => [
   { value: 'rating', label: t('search.sort.rating') },
 ])
 
+const activeSlotLabel = computed(() =>
+  slotModel.value ? t(SLOT_LABELS[slotModel.value as SlotKey]) : undefined
+)
 const slotOptions = computed(() => SLOT_VALUES.map((k) => ({ key: k, label: t(SLOT_LABELS[k]) })))
 
 const minInput = computed<string>({
@@ -458,7 +463,7 @@ useHead(() => ({
       </div>
     </div>
 
-    <main class="wrap s-main">
+    <div class="wrap s-main">
       <div class="s-layout">
         <!-- ═══ DESKTOP FILTER SIDEBAR ═══ -->
         <aside class="filter-side hidden lg:block" aria-label="Filtres">
@@ -610,6 +615,7 @@ useHead(() => ({
                 :rating="pool.rating ?? undefined"
                 :review-count="pool.reviewCount"
                 :price-from="pool.priceFrom ?? undefined"
+                :slot-label="activeSlotLabel"
                 :cover-url="pool.coverUrl ?? undefined"
                 :amenities="cardAmenities(pool)"
                 :sheltered="pool.sheltered"
@@ -664,6 +670,7 @@ useHead(() => ({
                     :rating="pool.rating ?? undefined"
                     :review-count="pool.reviewCount"
                     :price-from="pool.priceFrom ?? undefined"
+                    :slot-label="activeSlotLabel"
                     :cover-url="pool.coverUrl ?? undefined"
                     :amenities="cardAmenities(pool)"
                     :sheltered="pool.sheltered"
@@ -693,7 +700,7 @@ useHead(() => ({
           </div>
         </div>
       </div>
-    </main>
+    </div>
 
     <!-- ═══ MOBILE FILTER SHEET ═══ -->
     <PSheet v-model:open="filterSheetOpen" :title="t('search.filters.title')">

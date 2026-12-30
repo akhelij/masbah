@@ -10,6 +10,11 @@ const localePath = useLocalePath()
 const id = computed(() => String(route.params.id))
 const { detail, pending } = usePool(id)
 
+// Demo listings can't be booked: old or hand-typed links go back to the listing.
+if (isDemoPool(id.value)) {
+  await navigateTo(localePath(`/pools/${id.value}`), { replace: true })
+}
+
 useSeoMeta({
   title: () => `${t('book.seoTitle')} · Masbah`,
   robots: 'noindex',
@@ -31,7 +36,17 @@ const SLOT_SUBS: Record<SlotKey, string> = {
 
 // ── Step machine ──────────────────────────────────────────────────────────
 type Step = 1 | 2 | 3
-const step = ref<Step>(1)
+// The step lives in the URL (?step=2) so the phone's Back button goes back one
+// step instead of leaving the flow. `ready` stays false until the saved
+// selections are restored on the client, so SSR always renders step 1.
+const router = useRouter()
+const ready = ref(false)
+const wantedStep = computed<Step>(() => {
+  const n = Number(route.query.step)
+  return n === 2 || n === 3 ? n : 1
+})
+const step = computed<Step>(() => (ready.value ? wantedStep.value : 1))
+const flowTitle = ref<HTMLElement | null>(null)
 const submitted = ref(false)
 
 const TOTAL_STEPS = 3
@@ -184,32 +199,91 @@ const locationLine = computed(() => {
 
 // ── Step gating ───────────────────────────────────────────────────────────
 const canContinue = computed(() => {
-  if (step.value === 1) {
-    return Boolean(date.value) && !dayBlocked.value && Boolean(selectedSlot.value)
-  }
-  return true
+  return stepOneValid.value
 })
+
+// ── Keep selections across a refresh (this tab only) ──────────────────────
+const draftKey = `masbah-book-${id.value}`
+function restoreDraft(): void {
+  // A fresh ?date=&slot= link wins over an older draft.
+  if (wantedStep.value === 1 && (qDate || qSlot)) return
+  try {
+    const d = JSON.parse(sessionStorage.getItem(draftKey) ?? 'null')
+    if (!d) return
+    if (typeof d.date === 'string' && d.date >= todayIso()) date.value = d.date
+    if (SLOT_KEYS.includes(d.slot)) selectedSlot.value = d.slot
+    if (Number.isInteger(d.guests) && d.guests > 0) guests.value = d.guests
+    if (Array.isArray(d.extras)) selectedExtraKeys.value = d.extras.map(String)
+    if (typeof d.message === 'string') message.value = d.message
+  } catch {
+    // Storage blocked or corrupt: start from an empty form.
+  }
+}
+function saveDraft(): void {
+  try {
+    if (submitted.value) sessionStorage.removeItem(draftKey)
+    else
+      sessionStorage.setItem(
+        draftKey,
+        JSON.stringify({
+          date: date.value,
+          slot: selectedSlot.value,
+          guests: guests.value,
+          extras: selectedExtraKeys.value,
+          message: message.value,
+        })
+      )
+  } catch {
+    // Storage blocked: the flow still works, it just won't survive a refresh.
+  }
+}
+const stepOneValid = computed(
+  () => Boolean(date.value) && !dayBlocked.value && Boolean(selectedSlot.value)
+)
+onMounted(() => {
+  restoreDraft()
+  ready.value = true
+  watch([date, selectedSlot, guests, selectedExtraKeys, message, submitted], saveDraft, {
+    deep: true,
+  })
+  // Steps 2 and 3 need a date and slot: a bare ?step=3 link, or a slot taken in
+  // the meantime, goes back to step 1.
+  watch(
+    [wantedStep, stepOneValid],
+    ([wanted, valid]) => {
+      if (wanted > 1 && !valid && !submitted.value) void router.replace(stepQuery(1))
+    },
+    { immediate: true }
+  )
+})
+// Tell screen readers the step changed, and start each step at the top.
+watch(
+  step,
+  () => {
+    scrollTop()
+    flowTitle.value?.focus({ preventScroll: true })
+  },
+  { flush: 'post' }
+)
 
 // ── Submit ────────────────────────────────────────────────────────────────
 const { submit, pending: submitPending } = useCreateBooking()
 const submitError = ref<string | null>(null)
 
+function stepQuery(n: Step) {
+  return { query: { ...route.query, step: n === 1 ? undefined : String(n) } }
+}
 function goNext(): void {
-  if (step.value === 1) {
-    if (!canContinue.value) return
-    step.value = 2
-  } else if (step.value === 2) {
-    step.value = 3
-  } else {
-    void onSubmit()
-  }
-  scrollTop()
+  if (!canContinue.value) return
+  if (step.value === 3) void onSubmit()
+  else void router.push(stepQuery((step.value + 1) as Step))
 }
 function goBack(): void {
-  if (step.value > 1) {
-    step.value = (step.value - 1) as Step
-    scrollTop()
-  }
+  if (step.value === 1) return
+  // Pop the entry goNext pushed; without one (link opened mid-flow), replace.
+  const target = stepQuery((step.value - 1) as Step)
+  if (window.history.state?.back === router.resolve(target).fullPath) router.back()
+  else void router.replace(target)
 }
 function scrollTop(): void {
   if (import.meta.client) window.scrollTo({ top: 0, behavior: 'auto' })
@@ -330,7 +404,7 @@ async function onSubmit(): Promise<void> {
         <div class="step-count">
           {{ t('book.stepCount', { current: step, total: TOTAL_STEPS }) }}
         </div>
-        <h1 class="t-h2 flow-title">{{ stepTitle }}</h1>
+        <h1 ref="flowTitle" tabindex="-1" class="t-h2 flow-title">{{ stepTitle }}</h1>
         <div class="progress-seg" aria-hidden="true">
           <span :class="{ fill: step >= 1 }"><i /></span>
           <span :class="{ fill: step >= 2 }"><i /></span>
@@ -534,7 +608,7 @@ async function onSubmit(): Promise<void> {
           </div>
           <p class="t-sm muted request-note">{{ t('book.step3.requestNote') }}</p>
 
-          <p v-if="submitError" class="hint-err submit-error">
+          <p v-if="submitError" class="hint-err submit-error" role="alert">
             <svg
               viewBox="0 0 24 24"
               width="14"
@@ -645,6 +719,10 @@ async function onSubmit(): Promise<void> {
   font-size: 0.8125rem;
   font-weight: 700;
   color: var(--aqua-700);
+}
+.flow-title:focus {
+  outline: none;
+  box-shadow: none;
 }
 .flow-title {
   margin-top: 0.15rem;
@@ -801,7 +879,7 @@ async function onSubmit(): Promise<void> {
   border-radius: var(--r-md);
   padding: 0.8rem 0.9rem;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: var(--ink);
   min-height: 104px;
   resize: vertical;

@@ -21,10 +21,9 @@ export default defineNuxtConfig({
   // Public pages are SEO-critical → server-rendered.
   ssr: true,
 
-  // Keep the Nuxt instance available across `await` boundaries inside
-  // useAsyncData handlers (usePoolImageUrl reads runtime config there).
-  // Without this, composables called after an await throw — which emptied
-  // every pool list once the first uploaded (non-http) cover photo appeared.
+  // Meant to keep the Nuxt instance available across `await` boundaries. Don't
+  // rely on it: in the production build the instance is still gone after a
+  // Supabase call, so read composables in setup (see usePoolImageUrl).
   experimental: {
     asyncContext: true,
   },
@@ -75,6 +74,11 @@ export default defineNuxtConfig({
 
   image: {
     domains: ['images.unsplash.com', 'pcatvbnhfbatgchiynpr.supabase.co'],
+    // The Vercel provider defaults to 100, about 3× heavier for no visible gain.
+    quality: 75,
+    // Vercel only serves widths listed here. Without small ones, a 120 px
+    // thumbnail downloads a 640 px file.
+    screens: { thumb: 256, card: 384 },
   },
 
   pwa: {
@@ -132,6 +136,9 @@ export default defineNuxtConfig({
       phoneVerificationEnabled: process.env.NUXT_PUBLIC_PHONE_VERIFICATION_ENABLED === 'true',
       ga4Id: process.env.NUXT_PUBLIC_GA4_ID || '',
       gscVerification: process.env.NUXT_PUBLIC_GSC_VERIFICATION || '',
+      // WhatsApp number for pool owners. Empty → no button anywhere.
+      // Can be overridden without a code change: NUXT_PUBLIC_HOST_WHATSAPP.
+      hostWhatsapp: '+212644464140',
     },
   },
 
@@ -142,7 +149,12 @@ export default defineNuxtConfig({
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         // Google Search Console verification (set via NUXT_PUBLIC_GSC_VERIFICATION env var)
         ...(process.env.NUXT_PUBLIC_GSC_VERIFICATION
-          ? [{ name: 'google-site-verification', content: process.env.NUXT_PUBLIC_GSC_VERIFICATION }]
+          ? [
+              {
+                name: 'google-site-verification',
+                content: process.env.NUXT_PUBLIC_GSC_VERIFICATION,
+              },
+            ]
           : []),
       ],
       link: [
@@ -161,7 +173,7 @@ export default defineNuxtConfig({
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
-                gtag('config', '${process.env.NUXT_PUBLIC_GA4_ID}', { page_location: location.href });
+                gtag('config', '${process.env.NUXT_PUBLIC_GA4_ID}');
               `,
             },
           ]

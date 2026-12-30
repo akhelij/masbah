@@ -37,6 +37,7 @@ interface OwnerPoolRow {
  */
 export function useOwnerPools() {
   const supabase = useSupabaseClient()
+  const poolImageUrl = usePoolImageUrl()
   const user = useSupabaseUser()
   const { locale } = useI18n()
 
@@ -117,7 +118,7 @@ export function useOwnerPools() {
           status: p.status,
           cityName: city ? (lang === 'ar' ? city.name_ar : city.name_fr) : '',
           neighborhood: p.neighborhood,
-          coverUrl: usePoolImageUrl(coverByPool.get(p.id)),
+          coverUrl: poolImageUrl(coverByPool.get(p.id)),
           priceFrom: minPriceByPool.get(p.id) ?? null,
           completionScore: p.completion_score,
           views: 0,
