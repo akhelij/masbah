@@ -1435,6 +1435,9 @@ void router
             </div>
             <p v-if="publishError" class="photo-error">{{ publishError }}</p>
           </section>
+
+          <!-- Stuck? Finish on WhatsApp instead (hidden when no number is set) -->
+          <HostWhatsAppButton class="btn-secondary btn-sm wiz-whatsapp" />
         </div>
       </div>
 
@@ -1690,6 +1693,12 @@ void router
   color: #fff;
 }
 
+.wiz-whatsapp {
+  margin-top: 1.4rem;
+}
+.wiz-whatsapp :deep(svg) {
+  color: var(--wa-deep);
+}
 .wiz-content {
   min-width: 0;
   max-width: 620px;

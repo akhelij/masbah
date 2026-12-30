@@ -136,6 +136,9 @@ export default defineNuxtConfig({
       phoneVerificationEnabled: process.env.NUXT_PUBLIC_PHONE_VERIFICATION_ENABLED === 'true',
       ga4Id: process.env.NUXT_PUBLIC_GA4_ID || '',
       gscVerification: process.env.NUXT_PUBLIC_GSC_VERIFICATION || '',
+      // WhatsApp number for pool owners. Empty → no button anywhere.
+      // Can be overridden without a code change: NUXT_PUBLIC_HOST_WHATSAPP.
+      hostWhatsapp: '+212644464140',
     },
   },
 
