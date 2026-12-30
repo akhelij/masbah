@@ -27,6 +27,7 @@ const SLOT_ORDER: Record<SlotKey, number> = { morning: 0, afternoon: 1, evening:
  */
 export function usePool(id: MaybeRefOrGetter<string>) {
   const supabase = useSupabaseClient()
+  const poolImageUrl = usePoolImageUrl()
   const { locale } = useI18n()
 
   const poolId = computed(() => toValue(id))
@@ -113,7 +114,10 @@ export function usePool(id: MaybeRefOrGetter<string>) {
       const resolvedPhotos: PoolPhotoResolved[] = photos
         .slice()
         .sort((a, b) => Number(b.is_cover) - Number(a.is_cover) || a.position - b.position)
-        .map((ph) => ({ ...ph, url: usePoolImageUrl(ph.storage_path) ?? ph.storage_path }))
+        .flatMap((ph) => {
+          const url = poolImageUrl(ph.storage_path)
+          return url ? [{ ...ph, url }] : []
+        })
       const coverUrl = resolvedPhotos[0]?.url ?? null
 
       // Slots: enabled only, canonical order.

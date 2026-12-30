@@ -67,6 +67,7 @@ export interface RenterBookingItem {
  */
 export function useRenterBookings() {
   const supabase = useSupabaseClient()
+  const poolImageUrl = usePoolImageUrl()
   const user = useSupabaseUser()
   const { locale } = useI18n()
 
@@ -154,7 +155,7 @@ export function useRenterBookings() {
           id: b.id,
           poolId: b.pool_id,
           poolTitle: pool?.title ?? null,
-          coverUrl: usePoolImageUrl(coverByPool.get(b.pool_id)),
+          coverUrl: poolImageUrl(coverByPool.get(b.pool_id)),
           cityName: city ? (lang === 'ar' ? city.name_ar : city.name_fr) : '',
           neighborhood: pool?.neighborhood ?? null,
           date: b.date,

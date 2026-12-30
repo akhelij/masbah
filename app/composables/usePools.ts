@@ -37,6 +37,7 @@ export interface PoolFilters {
  */
 export function usePools(filters: PoolFilters | Ref<PoolFilters> = {}) {
   const supabase = useSupabaseClient()
+  const poolImageUrl = usePoolImageUrl()
   const { locale } = useI18n()
 
   const filtersRef = computed<PoolFilters>(() => unref(filters) ?? {})
@@ -158,7 +159,7 @@ export function usePools(filters: PoolFilters | Ref<PoolFilters> = {}) {
           neighborhood: p.neighborhood,
           approxLat: p.approx_lat,
           approxLng: p.approx_lng,
-          coverUrl: usePoolImageUrl(coverByPool.get(p.id)),
+          coverUrl: poolImageUrl(coverByPool.get(p.id)),
           priceFrom: minPriceByPool.get(p.id) ?? null,
           rating: rating ? rating.avg : null,
           reviewCount: rating ? rating.count : 0,

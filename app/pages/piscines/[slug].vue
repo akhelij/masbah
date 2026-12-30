@@ -14,9 +14,7 @@ const config = useRuntimeConfig()
 const slug = computed(() => String(route.params.slug))
 
 const { cities, pending: citiesPending } = useCities()
-const city = computed<City | null>(
-  () => cities.value.find((c) => c.slug === slug.value) ?? null
-)
+const city = computed<City | null>(() => cities.value.find((c) => c.slug === slug.value) ?? null)
 const cityName = computed(() =>
   city.value ? (locale.value === 'ar' ? city.value.name_ar : city.value.name_fr) : ''
 )
@@ -71,12 +69,16 @@ const pageDescription = computed(() =>
   cityName.value ? t('city.seoDesc', { city: cityName.value }) : t('home.subtitle')
 )
 
+const shareImage = useShareImage()
 useSeoMeta({
   title: () => pageTitle.value,
   description: () => pageDescription.value,
   ogTitle: () => pageTitle.value,
   ogDescription: () => pageDescription.value,
-  ogImage: () => pools.value.find((p) => p.coverUrl)?.coverUrl ?? `${config.public.siteUrl}/pwa-512x512.png`,
+  ogImage: () => {
+    const cover = pools.value.find((p) => p.coverUrl)?.coverUrl
+    return cover ? shareImage(cover) : `${config.public.siteUrl}/pwa-512x512.png`
+  },
   ogType: 'website',
   twitterCard: 'summary_large_image',
 })
@@ -155,13 +157,23 @@ useHead(() => ({
     <!-- ░░ NOT FOUND ░░ -->
     <div v-if="notFound" class="wrap notfound">
       <span class="state-ill">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0Z" />
           <path d="M9 10h6M12 7v6" />
         </svg>
       </span>
       <h1 class="t-h2" style="margin-top: 1rem">{{ t('city.notFoundTitle') }}</h1>
-      <p class="t-body muted" style="margin-top: 0.5rem; max-width: 42ch">{{ t('city.notFoundBody') }}</p>
+      <p class="t-body muted" style="margin-top: 0.5rem; max-width: 42ch">
+        {{ t('city.notFoundBody') }}
+      </p>
       <NuxtLink :to="localePath('/search')" class="btn btn-primary" style="margin-top: 1.4rem">
         {{ t('city.exploreAll') }}
       </NuxtLink>
@@ -170,8 +182,14 @@ useHead(() => ({
     <template v-else>
       <!-- ░░ HERO ░░ -->
       <section class="hero">
-        <div class="blob" style="width: 320px; height: 320px; top: -90px; inset-inline-start: -70px" />
-        <div class="blob" style="width: 260px; height: 260px; bottom: -30px; inset-inline-end: 6%" />
+        <div
+          class="blob"
+          style="width: 320px; height: 320px; top: -90px; inset-inline-start: -70px"
+        />
+        <div
+          class="blob"
+          style="width: 260px; height: 260px; bottom: -30px; inset-inline-end: 6%"
+        />
         <div class="wrap hero-inner">
           <nav class="crumbs" aria-label="Fil d'Ariane">
             <NuxtLink :to="localePath('/')">{{ t('nav.home') }}</NuxtLink>
@@ -180,25 +198,47 @@ useHead(() => ({
             <span aria-hidden="true">/</span>
             <span class="crumb-current">{{ cityName || '…' }}</span>
           </nav>
-          <h1 class="t-display hero-h1">{{ cityName ? t('city.heroTitle', { city: cityName }) : '…' }}</h1>
+          <h1 class="t-display hero-h1">
+            {{ cityName ? t('city.heroTitle', { city: cityName }) : '…' }}
+          </h1>
           <p v-if="city" class="t-bodyl hero-sub">{{ t('city.intro', { city: cityName }) }}</p>
           <div class="hero-actions">
             <NuxtLink :to="searchLink" class="btn btn-white">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m21 21-4.3-4.3" />
               </svg>
               {{ t('city.searchCta', { city: cityName }) }}
             </NuxtLink>
             <span class="cash-pill">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="2" y="5" width="20" height="14" rx="3" /><circle cx="12" cy="12" r="2.5" />
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="2" y="5" width="20" height="14" rx="3" />
+                <circle cx="12" cy="12" r="2.5" />
               </svg>
               {{ t('common.cashOnPlace') }}
             </span>
           </div>
         </div>
         <svg viewBox="0 0 1440 60" preserveAspectRatio="none" class="hero-wave" aria-hidden="true">
-          <path d="M0,32 C240,60 480,6 720,26 C960,46 1200,12 1440,34 L1440,60 L0,60 Z" fill="#FAFAF7" />
+          <path
+            d="M0,32 C240,60 480,6 720,26 C960,46 1200,12 1440,34 L1440,60 L0,60 Z"
+            fill="#FAFAF7"
+          />
         </svg>
       </section>
 
@@ -208,10 +248,14 @@ useHead(() => ({
           <div>
             <span class="t-over">{{ t('city.poolsOver') }}</span>
             <h2 class="t-h2" style="margin-top: 0.3rem">
-              {{ cityName ? t('city.poolsTitle', { city: cityName }) : t('city.poolsTitleGeneric') }}
+              {{
+                cityName ? t('city.poolsTitle', { city: cityName }) : t('city.poolsTitleGeneric')
+              }}
             </h2>
           </div>
-          <NuxtLink :to="searchLink" class="btn btn-secondary btn-sm see-all">{{ t('common.seeAll') }}</NuxtLink>
+          <NuxtLink :to="searchLink" class="btn btn-secondary btn-sm see-all">{{
+            t('common.seeAll')
+          }}</NuxtLink>
         </div>
 
         <!-- skeletons -->
@@ -223,14 +267,26 @@ useHead(() => ({
         <div v-else-if="poolCount === 0" class="state-card">
           <span class="ill-circle">
             <span class="acc" />
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" /><path d="m21 21-3.5-3.5" /><path d="M8 11c.8-1 2.2-1 3 0s2.2 1 3 0" />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m21 21-3.5-3.5" />
+              <path d="M8 11c.8-1 2.2-1 3 0s2.2 1 3 0" />
             </svg>
           </span>
           <div class="sc-title">{{ t('city.empty.title', { city: cityName }) }}</div>
           <p class="sc-copy">{{ t('city.empty.body') }}</p>
           <div class="sc-action">
-            <NuxtLink :to="localePath('/search')" class="btn btn-primary btn-sm">{{ t('city.exploreAll') }}</NuxtLink>
+            <NuxtLink :to="localePath('/search')" class="btn btn-primary btn-sm">{{
+              t('city.exploreAll')
+            }}</NuxtLink>
           </div>
         </div>
 
@@ -270,8 +326,16 @@ useHead(() => ({
             :to="localePath(`/piscines/${c.slug}`)"
             class="chip city-chip"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0Z" /><circle cx="12" cy="10" r="3" />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0Z" />
+              <circle cx="12" cy="10" r="3" />
             </svg>
             {{ cityLabel(c) }}
           </NuxtLink>

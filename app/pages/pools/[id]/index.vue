@@ -396,12 +396,16 @@ const pageDescription = computed(() => {
   return d.pool.description?.slice(0, 160) ?? t('home.subtitle')
 })
 
+const shareImage = useShareImage()
 useSeoMeta({
   title: () => pageTitle.value,
   description: () => pageDescription.value,
   ogTitle: () => pageTitle.value,
   ogDescription: () => pageDescription.value,
-  ogImage: () => detail.value?.coverUrl ?? `${config.public.siteUrl}/pwa-512x512.png`,
+  ogImage: () =>
+    detail.value?.coverUrl
+      ? shareImage(detail.value.coverUrl)
+      : `${config.public.siteUrl}/pwa-512x512.png`,
   ogType: 'website',
   twitterCard: 'summary_large_image',
 })

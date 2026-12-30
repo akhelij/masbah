@@ -15,6 +15,7 @@ import type {
  */
 export function useFeaturedPools(limit = 6) {
   const supabase = useSupabaseClient()
+  const poolImageUrl = usePoolImageUrl()
   const { locale } = useI18n()
 
   const { data, pending, error, refresh } = useAsyncData<PoolListItem[]>(
@@ -103,7 +104,7 @@ export function useFeaturedPools(limit = 6) {
           neighborhood: p.neighborhood,
           approxLat: p.approx_lat,
           approxLng: p.approx_lng,
-          coverUrl: usePoolImageUrl(coverByPool.get(p.id)),
+          coverUrl: poolImageUrl(coverByPool.get(p.id)),
           priceFrom: minPriceByPool.get(p.id) ?? null,
           rating: rating ? rating.avg : null,
           reviewCount: rating ? rating.count : 0,

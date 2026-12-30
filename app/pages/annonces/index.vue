@@ -335,7 +335,13 @@ function priceText(item: OwnerPoolItem): string {
       <article v-for="item in pools" :key="item.id" class="card listing">
         <div class="listing-row">
           <div class="listing-thumb">
-            <img v-if="item.coverUrl" :src="item.coverUrl" :alt="item.title" />
+            <NuxtImg
+              v-if="item.coverUrl"
+              :src="item.coverUrl"
+              :alt="item.title"
+              width="256"
+              format="webp"
+            />
             <div v-else class="thumb-empty">
               <svg
                 viewBox="0 0 24 24"
