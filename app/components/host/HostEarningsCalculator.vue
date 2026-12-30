@@ -1,39 +1,37 @@
 <script setup lang="ts">
 // Interactive earnings calculator for host acquisition page.
 // Lets potential hosts visualize income based on their pool's potential.
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const uid = useId()
 
 const pricePerSlot = ref(400)
 const slotsPerWeek = ref(5)
 const occupancyRate = ref(60)
 
-const monthlyEarnings = computed(() => {
-  const weekly = pricePerSlot.value * slotsPerWeek.value * (occupancyRate.value / 100)
-  return Math.round(weekly * 4)
-})
-
-const yearlyEarnings = computed(() => monthlyEarnings.value * 12)
-
-const seasonalMultiplier = computed(() => {
-  // Summer months (June-September) = 1.5x, rest = 0.7x
-  const summerMonthly = monthlyEarnings.value * 1.5
-  const offSeasonMonthly = monthlyEarnings.value * 0.7
-  const summerTotal = summerMonthly * 4
-  const offSeasonTotal = offSeasonMonthly * 8
-  return Math.round(summerTotal + offSeasonTotal)
-})
+const yearlyEarnings = computed(() =>
+  Math.round(pricePerSlot.value * slotsPerWeek.value * (occupancyRate.value / 100) * 52)
+)
+const monthlyEarnings = computed(() => Math.round(yearlyEarnings.value / 12))
 
 // Preset configurations
 const presets = [
-  { label: 'Villa standard', price: 350, slots: 4, occupancy: 50 },
-  { label: 'Belle piscine', price: 600, slots: 6, occupancy: 70 },
-  { label: 'Premium', price: 1000, slots: 8, occupancy: 80 },
-]
+  { key: 'standard', price: 350, slots: 4, occupancy: 50 },
+  { key: 'beautiful', price: 600, slots: 6, occupancy: 70 },
+  { key: 'premium', price: 1000, slots: 8, occupancy: 80 },
+] as const
+type Preset = (typeof presets)[number]
 
-function applyPreset(p: typeof presets[0]) {
+function applyPreset(p: Preset): void {
   pricePerSlot.value = p.price
   slotsPerWeek.value = p.slots
   occupancyRate.value = p.occupancy
+}
+function isActive(p: Preset): boolean {
+  return (
+    pricePerSlot.value === p.price &&
+    slotsPerWeek.value === p.slots &&
+    occupancyRate.value === p.occupancy
+  )
 }
 </script>
 
@@ -42,23 +40,27 @@ function applyPreset(p: typeof presets[0]) {
     <!-- Presets -->
     <div class="presets">
       <button
-        v-for="(p, i) in presets"
-        :key="i"
+        v-for="p in presets"
+        :key="p.key"
+        type="button"
         class="preset-btn"
+        :class="{ 'is-on': isActive(p) }"
+        :aria-pressed="isActive(p)"
         @click="applyPreset(p)"
       >
-        {{ p.label }}
+        {{ t(`hostLanding.calculator.presets.${p.key}`) }}
       </button>
     </div>
 
     <!-- Sliders -->
     <div class="sliders">
       <div class="slider-group">
-        <label class="slider-label">
-          <span>{{ t('hostLanding.calculator.priceLabel', 'Prix par créneau') }}</span>
-          <span class="slider-value">{{ pricePerSlot }} DH</span>
+        <label class="slider-label" :for="`${uid}-price`">
+          <span>{{ t('hostLanding.calculator.priceLabel') }}</span>
+          <span class="slider-value">{{ formatMad(pricePerSlot, locale) }}</span>
         </label>
         <input
+          :id="`${uid}-price`"
           v-model.number="pricePerSlot"
           type="range"
           min="100"
@@ -69,11 +71,12 @@ function applyPreset(p: typeof presets[0]) {
       </div>
 
       <div class="slider-group">
-        <label class="slider-label">
-          <span>{{ t('hostLanding.calculator.slotsLabel', 'Créneaux par semaine') }}</span>
+        <label class="slider-label" :for="`${uid}-slots`">
+          <span>{{ t('hostLanding.calculator.slotsLabel') }}</span>
           <span class="slider-value">{{ slotsPerWeek }}</span>
         </label>
         <input
+          :id="`${uid}-slots`"
           v-model.number="slotsPerWeek"
           type="range"
           min="1"
@@ -84,11 +87,12 @@ function applyPreset(p: typeof presets[0]) {
       </div>
 
       <div class="slider-group">
-        <label class="slider-label">
-          <span>{{ t('hostLanding.calculator.occupancyLabel', 'Taux d\'occupation') }}</span>
+        <label class="slider-label" :for="`${uid}-occupancy`">
+          <span>{{ t('hostLanding.calculator.occupancyLabel') }}</span>
           <span class="slider-value">{{ occupancyRate }}%</span>
         </label>
         <input
+          :id="`${uid}-occupancy`"
           v-model.number="occupancyRate"
           type="range"
           min="10"
@@ -102,19 +106,12 @@ function applyPreset(p: typeof presets[0]) {
     <!-- Results -->
     <div class="results">
       <div class="result-card result-primary">
-        <span class="result-label">{{ t('hostLanding.calculator.monthly', 'Revenus mensuels estimés') }}</span>
-        <span class="result-value">{{ monthlyEarnings.toLocaleString() }} DH</span>
+        <span class="result-label">{{ t('hostLanding.calculator.monthly') }}</span>
+        <span class="result-value">{{ formatMad(monthlyEarnings, locale) }}</span>
       </div>
-      <div class="result-row">
-        <div class="result-card">
-          <span class="result-label">{{ t('hostLanding.calculator.yearly', 'Revenus annuels') }}</span>
-          <span class="result-value result-small">{{ yearlyEarnings.toLocaleString() }} DH</span>
-        </div>
-        <div class="result-card result-seasonal">
-          <span class="result-label">{{ t('hostLanding.calculator.seasonal', 'Avec saisonnalité') }}</span>
-          <span class="result-value result-small">{{ seasonalMultiplier.toLocaleString() }} DH</span>
-          <span class="result-hint">{{ t('hostLanding.calculator.seasonalHint', 'Été + hors-saison') }}</span>
-        </div>
+      <div class="result-card">
+        <span class="result-label">{{ t('hostLanding.calculator.yearly') }}</span>
+        <span class="result-value result-small">{{ formatMad(yearlyEarnings, locale) }}</span>
       </div>
     </div>
   </div>
@@ -148,6 +145,7 @@ function applyPreset(p: typeof presets[0]) {
   cursor: pointer;
   transition: all var(--dur-1);
 }
+.preset-btn.is-on,
 .preset-btn:hover {
   background: var(--aqua-50);
   border-color: var(--aqua-200);
@@ -186,6 +184,9 @@ function applyPreset(p: typeof presets[0]) {
   background: var(--aqua-100);
   outline: none;
 }
+.slider:focus-visible {
+  box-shadow: var(--focus);
+}
 .slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
@@ -195,7 +196,7 @@ function applyPreset(p: typeof presets[0]) {
   background: var(--aqua-600);
   cursor: pointer;
   border: 3px solid #fff;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 }
 .slider::-moz-range-thumb {
   width: 20px;
@@ -204,7 +205,7 @@ function applyPreset(p: typeof presets[0]) {
   background: var(--aqua-600);
   cursor: pointer;
   border: 3px solid #fff;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 }
 
 .results {
@@ -241,25 +242,10 @@ function applyPreset(p: typeof presets[0]) {
 .result-small {
   font-size: 1.3rem;
 }
-.result-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.7rem;
-}
-.result-seasonal {
-  background: linear-gradient(135deg, var(--amber-soft), #fff8e7);
-  border-color: var(--amber-200);
-}
-.result-seasonal .result-value {
-  color: var(--amber-ink);
-}
-.result-hint {
-  font-size: 0.75rem;
-  color: var(--ink-muted);
-}
 
 @media (max-width: 480px) {
-  .result-row { grid-template-columns: 1fr; }
-  .result-value { font-size: 1.6rem; }
+  .result-value {
+    font-size: 1.6rem;
+  }
 }
 </style>

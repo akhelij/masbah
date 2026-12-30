@@ -54,7 +54,7 @@ const steps = computed(() => [
 const faqs = computed(() => [
   { q: t('hostLanding.faq.q1'), a: t('hostLanding.faq.a1') },
   { q: t('hostLanding.faq.q2'), a: t('hostLanding.faq.a2') },
-  { q: t('hostLanding.faq.q3'), a: t('hostLanding.faq.q3') },
+  { q: t('hostLanding.faq.q3'), a: t('hostLanding.faq.a3') },
   { q: t('hostLanding.faq.q4'), a: t('hostLanding.faq.a4') },
   { q: t('hostLanding.faq.q5'), a: t('hostLanding.faq.a5') },
 ])

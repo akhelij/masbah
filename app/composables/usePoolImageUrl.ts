@@ -23,14 +23,22 @@ export function usePoolImageUrl(): (storagePath: string | null | undefined) => s
 }
 
 /**
+ * Group digits the same way in every language and on every device ("1 500").
+ * `fr-MA` and `ar-MA` print "1.500", which reads as 1.5, and a bare
+ * toLocaleString() follows the server's language ("1,500").
+ */
+export function formatNumber(n: number): string {
+  return n.toLocaleString('fr-FR')
+}
+
+/**
  * Format a MAD amount like the `common.priceFmt` i18n key ("350 DH" /
- * "350 درهم"), with locale-aware digit grouping. `locale` is the active i18n
+ * "350 درهم"). `locale` is the active i18n
  * code; defaults to French.
  */
 export function formatMad(n: number | null | undefined, locale: string = 'fr'): string {
   const value = typeof n === 'number' && Number.isFinite(n) ? n : 0
   const lang = locale.startsWith('ar') ? 'ar' : 'fr'
-  const grouped = value.toLocaleString(lang === 'ar' ? 'ar-MA' : 'fr-MA')
   const currency = lang === 'ar' ? 'درهم' : 'DH'
-  return `${grouped} ${currency}`
+  return `${formatNumber(value)} ${currency}`
 }

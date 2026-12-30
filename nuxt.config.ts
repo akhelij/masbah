@@ -173,7 +173,7 @@ export default defineNuxtConfig({
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
-                gtag('config', '${process.env.NUXT_PUBLIC_GA4_ID}', { page_location: location.href });
+                gtag('config', '${process.env.NUXT_PUBLIC_GA4_ID}');
               `,
             },
           ]

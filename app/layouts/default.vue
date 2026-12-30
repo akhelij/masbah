@@ -1,16 +1,20 @@
 <script setup lang="ts">
 // Marketing/public shell: sticky header, full-bleed-capable slot,
 // desktop footer, and the mobile bottom tab bar.
+// A pool page has its own fixed booking bar, which would cover the tab bar.
+const route = useRoute()
+const showTabBar = computed(() => !String(route.name ?? '').startsWith('pools-id___'))
 </script>
 
 <template>
   <div class="shell">
+    <SkipLink />
     <PHeader />
-    <main class="shell-main">
+    <main id="main" class="shell-main" :class="{ 'has-tabbar': showTabBar }" tabindex="-1">
       <slot />
     </main>
     <AppFooter class="hidden md:block" />
-    <PTabBar class="md:hidden fixed bottom-0 inset-x-0 z-40" />
+    <PTabBar v-if="showTabBar" class="md:hidden fixed bottom-0 inset-x-0 z-40" />
     <AuthGateHost />
   </div>
 </template>
@@ -26,7 +30,7 @@
 }
 /* Clear the fixed mobile tab bar (≈ tab height + safe area). */
 @media (max-width: 767px) {
-  .shell-main {
+  .has-tabbar {
     padding-bottom: calc(72px + env(safe-area-inset-bottom));
   }
 }

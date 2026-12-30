@@ -5,8 +5,9 @@
 
 <template>
   <div class="shell">
+    <SkipLink />
     <PHeader />
-    <main class="wrap shell-main">
+    <main id="main" class="wrap shell-main" tabindex="-1">
       <slot />
     </main>
     <PTabBar class="md:hidden fixed bottom-0 inset-x-0 z-40" />

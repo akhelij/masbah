@@ -1324,9 +1324,7 @@ void router
                 </div>
                 <div v-if="previewPrice !== null" class="preview-price">
                   <span class="muted t-sm">{{ t('common.from') }}</span>
-                  <strong>{{
-                    t('common.priceFmt', { n: previewPrice.toLocaleString(locale) })
-                  }}</strong>
+                  <strong>{{ t('common.priceFmt', { n: formatNumber(previewPrice) }) }}</strong>
                   <span class="muted t-sm">{{ t('common.perSlot') }}</span>
                 </div>
               </div>
@@ -1784,7 +1782,7 @@ void router
   border: 1.5px solid var(--line-strong);
   border-radius: var(--r-md);
   padding: 0.78rem 0.9rem;
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: var(--ink);
   min-height: 120px;
   resize: vertical;

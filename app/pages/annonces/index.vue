@@ -235,7 +235,7 @@ function statusClass(status: OwnerPoolItem['status']): string {
 }
 function priceText(item: OwnerPoolItem): string {
   if (item.priceFrom === null) return t('annonces.noPrice')
-  return t('common.priceFmt', { n: item.priceFrom.toLocaleString(locale.value) })
+  return t('common.priceFmt', { n: formatNumber(item.priceFrom) })
 }
 </script>
 

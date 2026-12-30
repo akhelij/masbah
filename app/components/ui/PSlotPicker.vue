@@ -2,6 +2,8 @@
 interface SlotOption {
   key: string
   label: string
+  /** Time window, e.g. "9h – 14h". */
+  hours?: string
   sub?: string
 }
 
@@ -50,6 +52,7 @@ function onKeydown(e: KeyboardEvent, index: number): void {
       @keydown="onKeydown($event, i)"
     >
       <span class="lab">{{ opt.label }}</span>
+      <span v-if="opt.hours" class="sub">{{ opt.hours }}</span>
       <span v-if="opt.sub" class="sub">{{ opt.sub }}</span>
     </button>
   </div>

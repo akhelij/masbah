@@ -13,7 +13,7 @@ const config = useRuntimeConfig()
 
 const slug = computed(() => String(route.params.slug))
 
-const { cities, pending: citiesPending } = useCities()
+const { cities, pending: citiesPending, error: citiesError, ready } = useCities()
 const city = computed<City | null>(() => cities.value.find((c) => c.slug === slug.value) ?? null)
 const cityName = computed(() =>
   city.value ? (locale.value === 'ar' ? city.value.name_ar : city.value.name_fr) : ''
@@ -21,10 +21,11 @@ const cityName = computed(() =>
 
 // Unknown slug → friendly 404 once cities have loaded.
 const notFound = computed(() => !citiesPending.value && !city.value)
+useServerStatus(ready, { missing: () => !city.value, failed: () => !!citiesError.value })
 
 // Pools for this city (composable re-runs when the slug filter changes).
 const poolFilters = computed(() => ({ citySlug: slug.value }))
-const { pools, pending: poolsPending } = usePools(poolFilters)
+const { pools, pending: poolsPending, error: poolsError } = usePools(poolFilters)
 
 // Other cities to cross-link (same region first, then fill up to 8).
 const otherCities = computed(() => {
@@ -59,6 +60,8 @@ function cardCity(pool: PoolListItem): string {
 }
 
 const poolCount = computed(() => pools.value.length)
+// Demo listings are shown to visitors but never offered to search engines.
+const realPools = computed(() => pools.value.filter((p) => !isDemoPool(p.id)))
 const searchLink = computed(() => localePath(`/search?city=${encodeURIComponent(slug.value)}`))
 
 // ── SEO ──────────────────────────────────────────────────────────────────
@@ -69,8 +72,15 @@ const pageDescription = computed(() =>
   cityName.value ? t('city.seoDesc', { city: cityName.value }) : t('home.subtitle')
 )
 
+// Empty (or unknown) city → keep it out of the index until a pool is published.
+// A failed fetch is not "empty": never noindex a real city on a DB hiccup.
+const isEmptyCity = computed(
+  () => !poolsPending.value && !poolsError.value && realPools.value.length === 0
+)
+
 const shareImage = useShareImage()
 useSeoMeta({
+  robots: () => (isEmptyCity.value ? 'noindex, follow' : undefined),
   title: () => pageTitle.value,
   description: () => pageDescription.value,
   ogTitle: () => pageTitle.value,
@@ -88,7 +98,7 @@ const jsonLd = computed(() => {
   if (!city.value) return null
   const base = config.public.siteUrl
   const currentPath = `${base}${localePath(`/piscines/${slug.value}`)}`
-  const items = pools.value.slice(0, 24).map((p, i) => ({
+  const items = realPools.value.slice(0, 24).map((p, i) => ({
     '@type': 'ListItem',
     position: i + 1,
     url: `${base}${localePath(`/pools/${p.id}`)}`,
@@ -110,7 +120,7 @@ const jsonLd = computed(() => {
         },
         mainEntity: {
           '@type': 'ItemList',
-          numberOfItems: pools.value.length,
+          numberOfItems: realPools.value.length,
           itemListElement: items,
         },
       },

@@ -32,7 +32,7 @@ export function usePool(id: MaybeRefOrGetter<string>) {
 
   const poolId = computed(() => toValue(id))
 
-  const { data, pending, error, refresh } = useAsyncData<PoolDetail | null>(
+  const ready = useAsyncData<PoolDetail | null>(
     () => `pool:${poolId.value}:${locale.value}`,
     async () => {
       const pid = poolId.value
@@ -45,6 +45,8 @@ export function usePool(id: MaybeRefOrGetter<string>) {
         )
         .eq('id', pid)
         .maybeSingle()
+      // 22P02: the URL holds something that isn't a uuid, so no such pool.
+      if (poolErr?.code === '22P02') return null
       if (poolErr) throw poolErr
       if (!poolRow) return null
       const pool = poolRow as unknown as PoolPublic
@@ -163,6 +165,8 @@ export function usePool(id: MaybeRefOrGetter<string>) {
     { watch: [poolId, locale] }
   )
 
+  const { data, pending, error, refresh } = ready
+
   const detail = computed<PoolDetail | null>(() => data.value ?? null)
-  return { detail, pending, error, refresh }
+  return { detail, pending, error, refresh, ready }
 }

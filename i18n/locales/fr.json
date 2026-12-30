@@ -7,7 +7,8 @@
     "profile": "Profil",
     "home": "Accueil",
     "homeAria": "Masbah — Accueil",
-    "primary": "Navigation principale"
+    "primary": "Navigation principale",
+    "skipToContent": "Aller au contenu"
   },
   "common": {
     "search": "Rechercher",
@@ -119,11 +120,20 @@
     }
   },
   "pool": {
+    "seo": {
+      "title": "Piscine à louer à {city} : {name}",
+      "desc": "Piscine privée à {city}, jusqu’à {guests} personnes, dès {price} DH le créneau. Paiement sur place."
+    },
     "sheltered": "À l'abri des regards",
     "reliableHost": "Hôte fiable",
     "favorite": "Ajouter aux favoris",
     "unfavorite": "Retirer des favoris",
     "reviews": "{count} avis",
+    "demo": {
+      "badge": "Annonce exemple",
+      "body": "Cette annonce est un exemple et ne peut pas être réservée.",
+      "cta": "Voir les piscines"
+    },
     "newListing": "Nouveau",
     "distance": "à {d} km",
     "verified": "Vérifié",
@@ -371,6 +381,8 @@
     "tagline": "La marketplace marocaine de location de piscines entre particuliers.",
     "links": "Liens utiles",
     "howItWorks": "Comment ça marche",
+    "becomeHost": "Devenir hôte",
+    "guides": "Guides",
     "privacy": "Confidentialité",
     "terms": "Conditions d'utilisation",
     "cashReminder": "Paiement en espèces sur place."
@@ -1021,7 +1033,7 @@
       "5": "Excellent !"
     },
     "categoriesTitle": "Détail de votre note",
-    "privateNote": "Votre évaluation aide les autres hôtes — elle reste privée jusqu’à publication mutuelle.",
+    "privateNote": "Votre évaluation aide les autres membres — elle sera visible publiquement sur le profil concerné.",
     "commentLabel": "Votre commentaire",
     "commentOptional": "(optionnel)",
     "commentPlaceholderPool": "Qu’avez-vous le plus aimé ? La piscine était-elle conforme ? La recommanderiez-vous ?",
@@ -1240,12 +1252,22 @@
     },
     "calculator": {
       "over": "Simulateur",
-      "title": "Combien pourriez-vous gagner ?"
+      "title": "Combien pourriez-vous gagner ?",
+      "priceLabel": "Prix par créneau",
+      "slotsLabel": "Créneaux proposés par semaine",
+      "occupancyLabel": "Taux d'occupation",
+      "monthly": "Revenu mensuel estimé",
+      "yearly": "Revenu annuel estimé",
+      "presets": {
+        "standard": "Villa standard",
+        "beautiful": "Belle piscine",
+        "premium": "Premium"
+      }
     },
     "benefits": {
       "over": "Pourquoi nous rejoindre",
       "title": "Les avantages d'être hôte sur Masbah",
-      "b1Title": "Revenus garantis",
+      "b1Title": "Vous fixez vos prix",
       "b1Body": "Définissez vos prix, vos créneaux, vos règles. Vous gardez le contrôle total.",
       "b2Title": "Flexibilité totale",
       "b2Body": "Bloquez les dates indisponibles. Louez quand vous voulez, aussi souvent que vous voulez.",

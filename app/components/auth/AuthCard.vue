@@ -8,6 +8,7 @@ const { t } = useI18n()
 
 <template>
   <div class="auth-page">
+    <SkipLink />
     <header class="auth-topbar wrap">
       <NuxtLink :to="localePath('/')" class="brand-link" :aria-label="t('nav.home')">
         <BrandLogo :size="30" />
@@ -15,7 +16,7 @@ const { t } = useI18n()
       <LanguageSwitcher />
     </header>
 
-    <main class="auth-main">
+    <main id="main" class="auth-main" tabindex="-1">
       <div class="auth-card">
         <slot />
       </div>

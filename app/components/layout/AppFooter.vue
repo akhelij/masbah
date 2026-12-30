@@ -16,6 +16,10 @@ const year = new Date().getFullYear()
         <NuxtLink :to="localePath('/comment-ca-marche')" class="ftr-link">
           {{ t('footer.howItWorks') }}
         </NuxtLink>
+        <NuxtLink :to="localePath('/devenir-hote')" class="ftr-link">
+          {{ t('footer.becomeHost') }}
+        </NuxtLink>
+        <NuxtLink :to="localePath('/blog')" class="ftr-link">{{ t('footer.guides') }}</NuxtLink>
         <NuxtLink :to="localePath('/confidentialite')" class="ftr-link">{{
           t('footer.privacy')
         }}</NuxtLink>

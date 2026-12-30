@@ -46,9 +46,20 @@ watch(user, (u) => {
 })
 onBeforeUnmount(unsubscribe)
 
+// Free text used to be sent as ?city=<text>, but /search treats `city` as a
+// slug, so "Marrakech" or "Dar Bouazza" silently returned 0 results.
+// A known city goes to its landing page (/piscines/<slug>, indexable, with
+// internal-link value); anything else becomes a ?q= search (title + neighborhood).
+const { matchCity } = useCityMatch()
+
 function search(): void {
   const q = city.value.trim()
-  router.push(localePath(q ? `/search?city=${encodeURIComponent(q)}` : '/search'))
+  if (!q) {
+    router.push(localePath('/search'))
+    return
+  }
+  const match = matchCity(q)
+  router.push(localePath(match ? `/piscines/${match.slug}` : `/search?q=${encodeURIComponent(q)}`))
 }
 
 // ── Account menu (authed) ───────────────────────────────────────────────
